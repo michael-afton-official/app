@@ -1,0 +1,3489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NexusCore">
+    <meta name="theme-color" content="#0a1f3d">
+    <title>NexusCore • Almacenamiento en la Nube</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='core' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%23a78bfa'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='url(%23core)' stroke-width='3.5'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23c084fc'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: #1f163d;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        
+        /* Ultra close cosmic background */
+        .cosmic-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 22% 18%, rgba(124, 92, 255, 0.22) 0%, transparent 48%),
+                radial-gradient(circle at 76% 68%, rgba(255, 142, 216, 0.16) 0%, transparent 42%),
+                linear-gradient(165deg, #1f163d 0%, #251a4f 32%, #2a1f5e 62%, #1f163d 100%);
+        }
+        .petal {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: linear-gradient(140deg, #f9c2e0, #f48ac9);
+            border-radius: 55% 22% 58% 24%;
+            opacity: 0.62;
+            animation: petal-fall linear infinite;
+            filter: blur(0.2px);
+            box-shadow: 0 1px 3px rgba(249, 194, 224, 0.5);
+        }
+        .petal::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: rgba(255,255,255,0.42);
+            border-radius: inherit;
+        }
+        @keyframes petal-fall {
+            0% { transform: translateY(-70px) rotate(0deg); }
+            100% { transform: translateY(125vh) rotate(310deg); }
+        }
+        .star {
+            position: absolute;
+            width: 2.2px;
+            height: 2.2px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #d4b3ff, 0 0 13px #c8a2ff;
+            animation: twinkle 2.1s infinite alternate ease-in-out;
+        }
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(167,139,250,0.38) 0%, transparent 68%);
+            filter: blur(2px);
+            animation: orb-pulse 8s ease-in-out infinite alternate;
+        }
+        @keyframes orb-pulse {
+            0% { transform: scale(0.6); opacity: 0.45; }
+            100% { transform: scale(1.4); opacity: 0.22; }
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.25; }
+            100% { opacity: 1; }
+        }
+
+        .logo-font {
+            font-family: 'Playfair Display', 'Poppins', system_ui, sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            font-size: 25px;
+            background: linear-gradient(90deg, #f4e8ff, #d2b3ff, #ff9de8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 7px rgba(167,139,250,0.55));
+        }
+
+        .main-panel {
+            background: rgba(36, 26, 62, 0.82);
+            border: 1px solid rgba(167, 139, 250, 0.16);
+            backdrop-filter: blur(26px);
+            border-radius: 28px;
+            box-shadow: 0 25px 75px rgba(0,0,0,0.5),
+                        inset 0 1px 0 rgba(255,255,255,0.07);
+        }
+
+        /* Highly detailed kawaii cards */
+        .file-card {
+            animation: cardPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(148deg, #32265a 0%, #241f48 100%);
+            border: 3px solid #d8b67a;
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 18px 52px rgba(0, 0, 0, 0.58),
+                0 0 0 1px rgba(216, 182, 122, 0.28) inset,
+                0 0 0 7px rgba(216, 182, 122, 0.07),
+                0 0 30px rgba(167, 139, 250, 0.2);
+            padding: 13px 12px 14px;
+        }
+        
+        .file-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 
+                0 26px 65px rgba(0, 0, 0, 0.62),
+                0 0 0 1px rgba(216, 182, 122, 0.42) inset,
+                0 0 0 9px rgba(216, 182, 122, 0.11),
+                0 0 42px rgba(167, 139, 250, 0.32);
+            border-color: #e8d19f;
+        }
+
+        /* Ornate frame layers */
+        .file-card::before {
+            content: '';
+            position: absolute;
+            inset: 7px;
+            border: 1.5px solid rgba(216, 182, 122, 0.58);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+        .file-card::after {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border: 0.8px solid rgba(216, 182, 122, 0.3);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .file-card .shine {
+            position: absolute;
+            top: -52%;
+            left: -48%;
+            width: 46%;
+            height: 52%;
+            background: linear-gradient(
+                122deg,
+                transparent,
+                rgba(255,255,255,0.26),
+                transparent
+            );
+            transform: skewX(-23deg);
+            animation: shine 3.5s infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .file-card:active {
+            transform: scale(0.965);
+        }
+
+        .file-card.selected {
+            border-color: #a78bfa !important;
+            box-shadow: 
+                0 0 0 6px rgba(167, 139, 250, 0.38),
+                0 18px 55px rgba(0,0,0,0.58);
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-160%) skewX(-23deg); }
+            20% { transform: translateX(460%) skewX(-23deg); }
+            100% { transform: translateX(460%) skewX(-23deg); }
+        }
+
+        @keyframes cardPop {
+            from { opacity: 0; transform: translateY(22px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Refined kawaii icons */
+        .kawaii-icon {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 auto 6px;
+        }
+
+        .nav-active {
+            background: rgba(124, 92, 255, 0.18) !important;
+            color: #f0e6ff !important;
+            font-weight: 600;
+            border-radius: 9999px;
+        }
+
+        .sidebar {
+            color: #c5b3e6;
+        }
+
+        .sidebar-item {
+            padding: 9px 14px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+        }
+        .sidebar-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .sidebar-item.active {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .storage-pill {
+            background: #2a2344;
+            border-radius: 9999px;
+            padding: 11px 16px 12px;
+            font-size: 0.8rem;
+        }
+
+        .bottom-nav {
+            background: rgba(28, 21, 52, 0.96);
+            backdrop-filter: blur(26px);
+            border-top: 1px solid rgba(167, 139, 250, 0.22);
+        }
+
+        .view-transition { animation: flowView 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes flowView {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal {
+            animation: modalPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            background: rgba(28, 21, 52, 0.97);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(167, 139, 250, 0.32);
+            box-shadow: 0 28px 85px rgba(0,0,0,0.6);
+        }
+
+        button { transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1); }
+        button:hover { transform: translateY(-1px); }
+
+        .pill-btn {
+            background: linear-gradient(135deg, #7c5cff, #a78bfa);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            box-shadow: 0 6px 20px rgba(124, 92, 255, 0.48);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .pill-btn:hover {
+            box-shadow: 0 10px 26px rgba(124, 92, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        .pill-btn-secondary {
+            background: rgba(255,255,255,0.065);
+            border: 1px solid rgba(167,139,250,0.32);
+            color: #e8dfff;
+            padding: 8.5px 17px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .page-title {
+            font-size: 1.52rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: #f0e6ff;
+        }
+
+        .sidebar-btn {
+            transition: all 0.18s ease;
+            color: #c8b8e8;
+            border-radius: 9999px;
+            padding: 10px 13px;
+            font-size: 0.95rem;
+        }
+        .sidebar-btn:hover {
+            background: rgba(124,92,255,0.13);
+            color: #f0e6ff;
+        }
+
+        #storage-bar {
+            background: linear-gradient(90deg, #7dd3c4, #a78bfa, #ff9de8);
+            box-shadow: 0 0 14px rgba(125, 211, 196, 0.6),
+                        0 0 6px rgba(167, 139, 250, 0.5);
+            border-radius: 999px;
+        }
+        
+        .storage-pill {
+            background: rgba(28,21,52,0.82);
+            border: 1px solid rgba(167,139,250,0.18);
+            border-radius: 9999px;
+        }
+
+        .kawaii-folder { filter: drop-shadow(0 5px 14px rgba(255, 205, 130, 0.35)); }
+
+        /* Strong drop target feedback */
+        .file-card.drop-target {
+            border-color: #a78bfa !important;
+            box-shadow: 0 0 0 8px rgba(167, 139, 250, 0.35), 0 28px 70px rgba(0,0,0,0.6) !important;
+            transform: scale(1.03);
+        }
+
+        .sidebar-item.drop-target {
+            background: rgba(124, 92, 255, 0.35) !important;
+            color: #fff !important;
+        }
+
+        body.dragging .file-card:not(.drop-target) {
+            opacity: 0.85;
+        }
+
+        /* =====================================================
+           THEME SYSTEM - 3 Powerful Styles
+           ===================================================== */
+
+        /* BASE - shared improvements for theme cards in modal */
+        .theme-card {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255,255,255,0.03);
+        }
+        .theme-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .theme-card.selected {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167,139,250,0.25);
+            background: rgba(167,139,250,0.08);
+        }
+        .theme-card .preview {
+            height: 68px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .theme-card .preview::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), transparent 60%);
+        }
+        .theme-card .name {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-align: center;
+            color: #e8dfff;
+        }
+        .theme-card .desc {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #a89bc9;
+            line-height: 1.1;
+        }
+
+        /* ========== THEME: PROFESSIONAL (Negro + Gris limpio y profesional) ========== */
+        /* Old gray professional styles removed — Professional is now pure elegant black + gold (see later rules) */
+
+        /* ========== THEME: COSMIC (el estilo actual - kawaii cósmico) ========== */
+        body.theme-cosmic {
+            /* Uses the original variables and styles */
+            background: #1f163d;
+        }
+        body.theme-cosmic .main-panel {
+            background: rgba(36, 26, 62, 0.82);
+            border: 1px solid rgba(167, 139, 250, 0.16);
+        }
+        body.theme-cosmic .file-card {
+            background: linear-gradient(148deg, #32265a 0%, #241f48 100%);
+            border: 3px solid #d8b67a;
+        }
+        body.theme-cosmic .file-card:hover {
+            border-color: #e8d19f;
+        }
+        /* restore original glows etc. via no heavy overrides */
+
+        /* ========== THEME: ANIME ÉPICO (vibrante, neón, estilo anime intenso) ========== */
+        body.theme-anime {
+            background: #0a0614;
+            color: #f0e6ff;
+        }
+        body.theme-anime .cosmic-bg {
+            background: 
+                radial-gradient(circle at 18% 22%, rgba(255, 42, 109, 0.35) 0%, transparent 55%),
+                radial-gradient(circle at 82% 75%, rgba(5, 217, 232, 0.28) 0%, transparent 48%),
+                linear-gradient(160deg, #0a0614 0%, #150b2e 40%, #1a0f3d 75%, #0a0614 100%);
+        }
+        body.theme-anime .main-panel {
+            background: rgba(18, 10, 38, 0.92);
+            border: 1px solid #ff2a6d33;
+            box-shadow: 0 25px 75px rgba(0,0,0,0.7),
+                        0 0 0 1px rgba(255,42,109,0.1) inset;
+        }
+        body.theme-anime .file-card {
+            background: linear-gradient(155deg, #1c1338 0%, #120d2b 100%);
+            border: 3px solid #05d9e8;
+            box-shadow: 
+                0 18px 52px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(5, 217, 232, 0.4) inset,
+                0 0 28px rgba(255, 42, 109, 0.25);
+        }
+        body.theme-anime .file-card:hover {
+            border-color: #ff2a6d;
+            box-shadow: 
+                0 26px 65px rgba(0, 0, 0, 0.75),
+                0 0 0 1px rgba(255, 42, 109, 0.5) inset,
+                0 0 55px rgba(5, 217, 232, 0.45);
+            transform: translateY(-14px) scale(1.03);
+        }
+        body.theme-anime .file-card .shine {
+            background: linear-gradient(122deg, transparent, rgba(255,255,255,0.45), transparent);
+            animation: shine 2.1s infinite;
+        }
+        body.theme-anime .logo-font {
+            background: linear-gradient(90deg, #ff2a6d, #05d9e8, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(255,42,109,0.6));
+            animation: animeLogoPulse 3s ease-in-out infinite alternate;
+        }
+        @keyframes animeLogoPulse {
+            from { filter: drop-shadow(0 0 8px rgba(255,42,109,0.5)); }
+            to { filter: drop-shadow(0 0 22px rgba(5,217,232,0.7)); }
+        }
+        body.theme-anime .pill-btn {
+            background: linear-gradient(135deg, #ff2a6d, #c026ff);
+            box-shadow: 0 6px 22px rgba(255, 42, 109, 0.55);
+        }
+        body.theme-anime .pill-btn:hover {
+            box-shadow: 0 10px 32px rgba(255, 42, 109, 0.7);
+            transform: translateY(-3px);
+        }
+        body.theme-anime .pill-btn-secondary {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid #05d9e855;
+            color: #c8b3ff;
+        }
+        body.theme-anime #storage-bar {
+            background: linear-gradient(90deg, #ff2a6d, #05d9e8, #ffd700);
+            box-shadow: 0 0 18px #ff2a6d, 0 0 9px #05d9e8;
+        }
+        body.theme-anime .storage-pill {
+            background: #120d2b;
+            border: 1px solid #ff2a6d44;
+        }
+        body.theme-anime .sidebar-item.active {
+            background: rgba(255,42,109,0.18);
+            color: #fff;
+        }
+        body.theme-anime .sidebar-item:hover {
+            background: rgba(5,217,232,0.12);
+            color: #fff;
+        }
+        body.theme-anime header {
+            background: rgba(10,6,20,0.96);
+            border-bottom: 1px solid #ff2a6d22;
+        }
+        body.theme-anime .page-title {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,42,109,0.3);
+        }
+        body.theme-anime .modal {
+            background: #120d2b;
+            border-color: #ff2a6d55;
+        }
+        body.theme-anime .kawaii-folder { 
+            filter: drop-shadow(0 4px 16px rgba(255,42,109,0.3)); 
+        }
+
+        /* =====================================================
+           DAY / NIGHT MODE (Moon = Night work, Sun = Day work)
+           ===================================================== */
+
+        /* NIGHT MODE: lowered brightness for comfortable night work */
+        body.night-mode {
+            /* subtle overall dim for less eye strain at night */
+        }
+        body.night-mode .file-card {
+            filter: brightness(0.93) saturate(0.95);
+        }
+        body.night-mode .main-panel {
+            filter: brightness(0.96);
+        }
+        body.night-mode .pill-btn,
+        body.night-mode .pill-btn-secondary {
+            filter: brightness(0.92);
+        }
+        body.night-mode .glow-orb,
+        body.night-mode .star {
+            opacity: 0.65;
+        }
+        body.night-mode .logo-font {
+            filter: drop-shadow(0 0 6px rgba(167,139,250,0.4));
+        }
+
+        /* DAY MODE: bright, easy to read for daytime work */
+        body.day-mode {
+            background: #f6f2ff;
+            color: #2c273f;
+        }
+        body.day-mode .cosmic-bg {
+            background: linear-gradient(160deg, #f0e9ff 0%, #f8f4ff 40%, #ede6ff 100%);
+            opacity: 0.6;
+        }
+        body.day-mode .main-panel {
+            background: #ffffff;
+            border: 1px solid #d9d0f0;
+            box-shadow: 0 12px 40px rgba(140, 120, 200, 0.18);
+            color: #2c273f;
+        }
+        body.day-mode .file-card {
+            background: #fdfbff;
+            border: 3px solid #c9b8f0;
+            box-shadow: 0 10px 28px rgba(120, 100, 180, 0.12);
+            color: #2c273f;
+        }
+        body.day-mode .file-card:hover {
+            border-color: #a78bfa;
+            box-shadow: 0 18px 45px rgba(120, 100, 180, 0.22);
+        }
+        body.day-mode .file-card .shine {
+            background: linear-gradient(122deg, transparent, rgba(180,160,255,0.25), transparent);
+        }
+        body.day-mode .logo-font {
+            background: linear-gradient(90deg, #5a4a9e, #7c5cff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1px 2px rgba(90, 74, 158, 0.25));
+        }
+        body.day-mode .page-title {
+            color: #2c273f;
+        }
+        body.day-mode .sidebar {
+            color: #4b4566;
+        }
+        body.day-mode .sidebar-item {
+            color: #4b4566;
+        }
+        body.day-mode .sidebar-item:hover,
+        body.day-mode .sidebar-item.active {
+            background: #e9e3ff;
+            color: #2c273f;
+        }
+        body.day-mode .storage-pill {
+            background: #f0e9ff;
+            border: 1px solid #d4c9f5;
+            color: #4b4566;
+        }
+        body.day-mode #storage-bar {
+            background: linear-gradient(90deg, #7c5cff, #a78bfa);
+            box-shadow: 0 0 8px rgba(124, 92, 255, 0.25);
+        }
+        body.day-mode .pill-btn {
+            background: linear-gradient(135deg, #7c5cff, #a78bfa);
+            color: white;
+            box-shadow: 0 4px 14px rgba(124, 92, 255, 0.3);
+        }
+        body.day-mode .pill-btn-secondary {
+            background: #f0e9ff;
+            border: 1px solid #d4c9f5;
+            color: #4b4566;
+        }
+        body.day-mode header {
+            background: rgba(246, 242, 255, 0.92);
+            border-bottom: 1px solid #d9d0f0;
+        }
+        body.day-mode .modal {
+            background: #ffffff;
+            border: 1px solid #d9d0f0;
+            color: #2c273f;
+        }
+        body.day-mode .text-white\/50,
+        body.day-mode .text-white\/45,
+        body.day-mode .text-white\/70,
+        body.day-mode .text-white\/75,
+        body.day-mode .text-white\/80,
+        body.day-mode .text-white\/55,
+        body.day-mode .text-white\/60 {
+            color: #6b6680 !important;
+        }
+        body.day-mode .text-white {
+            color: #2c273f !important;
+        }
+
+        /* Make sure theme-specific dark colors are overridden in day */
+        body.day-mode.theme-professional .main-panel,
+        body.day-mode.theme-professional .file-card {
+            background: #ffffff;
+            border-color: #d1d5db;
+            color: #1f2937;
+        }
+        body.day-mode.theme-professional .sidebar-item:hover,
+        body.day-mode.theme-professional .sidebar-item.active {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        body.day-mode.theme-anime .main-panel {
+            background: #fff9f0;
+            border-color: #f9c7d8;
+        }
+        body.day-mode.theme-anime .file-card {
+            background: #fffaf0;
+            border-color: #f9a8c8;
+            box-shadow: 0 10px 28px rgba(255, 100, 160, 0.15);
+        }
+        body.day-mode.theme-anime .logo-font {
+            background: linear-gradient(90deg, #e11d6b, #06b6d4, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body.day-mode.theme-anime .pill-btn {
+            background: linear-gradient(135deg, #e11d6b, #c026ff);
+        }
+
+        /* Additional day-mode polish */
+        body.day-mode #search-input {
+            background: #ffffff;
+            border-color: #d9d0f0;
+            color: #2c273f;
+        }
+        body.day-mode #search-input::placeholder {
+            color: #9a90b8;
+        }
+
+        /* Subtle brightness reduction only for night (on top of the visual themes) */
+        body.night-mode.theme-cosmic .file-card,
+        body.night-mode.theme-anime .file-card {
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+        }
+
+        /* ========== STRONG DAY-MODE FIXES to prevent "raro" look ========== */
+        /* Force readable dark text everywhere in day mode */
+        body.day-mode .file-card,
+        body.day-mode .file-card * {
+            color: #2c273f;
+        }
+        body.day-mode .file-card .text-white\/95,
+        body.day-mode .file-card .text-white\/50,
+        body.day-mode .file-card .text-white\/45,
+        body.day-mode .file-card .text-white\/32,
+        body.day-mode .file-card .text-white\/55,
+        body.day-mode .file-card [class*="text-white/"] {
+            color: #4b4566 !important;
+        }
+        body.day-mode .file-card .font-semibold {
+            color: #2c273f !important;
+            font-weight: 600;
+        }
+
+        /* User area in header - match clean screenshot style */
+        body.day-mode .user-name {
+            color: #2c273f !important;
+        }
+        body.day-mode .logout-btn {
+            background: transparent !important;
+            border: none !important;
+            color: #6b6680 !important;
+            font-weight: 500;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+        body.day-mode .logout-btn:hover {
+            color: #c026ff !important;
+            background: rgba(192, 38, 255, 0.08) !important;
+        }
+        body.day-mode .user-avatar {
+            box-shadow: 0 0 0 2px #f0e9ff;
+            ring-color: transparent;
+        }
+
+        /* Sidebar in day mode - clean light look like screenshot */
+        body.day-mode .sidebar-item {
+            color: #4b4566;
+        }
+        body.day-mode .sidebar-item i {
+            color: inherit;
+        }
+        body.day-mode #quick-folders .sidebar-item {
+            color: #4b4566;
+        }
+        body.day-mode .text-white\/30 {
+            color: #b8b0d0 !important;
+        }
+
+        /* Storage in day */
+        body.day-mode .storage-pill .text-white\/75,
+        body.day-mode .storage-pill .text-white\/70 {
+            color: #6b6680 !important;
+        }
+        body.day-mode .storage-pill #storage-text,
+        body.day-mode .storage-pill #storage-free {
+            color: #6b6680;
+        }
+
+        /* Back button and title row */
+        body.day-mode #back-btn {
+            color: #6b6680;
+        }
+        body.day-mode #back-btn:hover {
+            color: #2c273f;
+        }
+
+        /* Hide ornate inner frames in day for cleaner look (like screenshot) */
+        body.day-mode .file-card::before,
+        body.day-mode .file-card::after {
+            border-color: rgba(180, 160, 220, 0.25) !important;
+        }
+
+        /* Make folder icons pop nicely in light mode */
+        body.day-mode .kawaii-folder {
+            filter: drop-shadow(0 2px 6px rgba(180, 150, 80, 0.2)) brightness(1.05);
+        }
+
+        /* Quick folders section header */
+        body.day-mode .text-\[10px\].tracking-\[2\.2px\] {
+            color: #b8b0d0 !important;
+        }
+        body.day-mode .quick-folder-name {
+            color: #4b4566;
+        }
+
+        /* Make the big main content card closer to the clean screenshot */
+        body.day-mode .main-panel {
+            border-radius: 24px;
+            padding: 24px 28px;
+        }
+
+        /* Softer file cards like the reference image */
+        body.day-mode .file-card {
+            border-radius: 14px;
+            border-width: 1.5px;
+            padding: 14px 12px 13px;
+        }
+
+        /* Heart in day mode */
+        body.day-mode .file-card .fa-heart {
+            color: #c9b0e0;
+        }
+        body.day-mode .file-card .fa-heart.text-\[\#ff8ed8\] {
+            color: #e87ab8 !important;
+        }
+        body.day-mode .file-card .heart-unfav {
+            color: #c9b0e0;
+        }
+        body.day-mode .file-card .heart-unfav:hover {
+            color: #a78bfa;
+        }
+
+        body.day-mode .folders-label {
+            color: #b8b0d0 !important;
+        }
+
+        /* Ensure top action buttons (Nueva carpeta / Subir) look good in day */
+        body.day-mode .pill-btn-secondary {
+            background: #f0e9ff;
+            color: #6b6680;
+            border-color: #d4c9f5;
+        }
+        body.day-mode .pill-btn {
+            color: white;
+        }
+
+        /* Final polish - make sure page title and header elements are dark in day */
+        body.day-mode .page-title {
+            color: #2c273f !important;
+        }
+        body.day-mode header {
+            box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+        }
+
+        /* =====================================================
+           THEME PROFESSIONAL - ELEGANT SERIOUS BLACK + GOLD LUXURY
+           Full serio y elegante, nada de anime/kawaii/playful.
+           Oro negro en todo: carpetas, botones, sidebar, modals, etc.
+           ===================================================== */
+        body.theme-professional {
+            /* Degradado más profesional: mucho más negro, con azul sutil en la parte superior para toque épico pero serio */
+            background: linear-gradient(165deg, #0a1f3d 0%, #050d1a 25%, #000000 50%, #000000 100%);
+        }
+        body.theme-professional .cosmic-bg {
+            /* Fondo decorativo sutil, casi negro con leve azul para no perder el degradado pedido pero priorizando negro profesional */
+            background: linear-gradient(165deg, rgba(10, 31, 61, 0.6) 0%, rgba(5, 13, 26, 0.3) 30%, rgba(0, 0, 0, 0.95) 60%, #000000 100%);
+            opacity: 0.98;
+        }
+        /* Logo text - epic anime professional blue gradient */
+        body.theme-professional .logo-font {
+            background: linear-gradient(90deg, #a0d8ff, #6bb3ff, #1e6bb3, #0a2a4d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 6px rgba(107, 179, 255, 0.5));
+        }
+        /* Header cloud icon - blue professional */
+        body.theme-professional header .w-9.h-9.rounded-2xl {
+            background: linear-gradient(135deg, #1e6bb3, #0a2a4d) !important;
+            border: 1px solid #3a7bc8;
+        }
+        body.theme-professional .main-panel {
+            /* Panel principal muy negro para look profesional serio */
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #1e5ac9;
+            border-bottom: none !important;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8),
+                        0 0 0 1px rgba(30, 90, 201, 0.2) inset;
+        }
+        /* Tarjetas muy oscuras/negro con acentos azul épico pero profesional */
+        body.theme-professional .file-card {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1.5px solid #1e5ac9;
+            border-radius: 12px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.7),
+                        0 0 0 1px rgba(30, 90, 201, 0.15) inset;
+        }
+        body.theme-professional .file-card:hover {
+            border-color: #4da6ff;
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 22px 55px rgba(0,0,0,0.75), 
+                        0 0 15px rgba(77, 166, 255, 0.35),
+                        0 0 0 1px rgba(77, 166, 255, 0.2) inset;
+        }
+        body.theme-professional .file-card .shine {
+            display: none;
+        }
+        body.theme-professional .file-card::before,
+        body.theme-professional .file-card::after {
+            border-color: rgba(58, 123, 200, 0.25);
+        }
+        /* Texto claro sobre fondo muy oscuro/negro */
+        body.theme-professional .file-card .font-semibold {
+            color: #e0f0ff !important;
+        }
+        body.theme-professional .file-card [class*="text-white/"] {
+            color: #a0d8ff !important;
+        }
+        /* (heart styles for professional blue theme) */
+
+        /* Botones oscuros/negro con glow azul épico profesional */
+        body.theme-professional .pill-btn {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #1e5ac9;
+            color: #e0f0ff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+        }
+        /* Hover/active con glow azul épico en todo el modo profesional */
+
+        /* Sidebar ahora mucho más negro y profesional (no azul claro raro) */
+        body.theme-professional .sidebar {
+            background: rgba(0, 0, 0, 0.6);
+            color: #a0d8ff;
+        }
+        body.theme-professional .sidebar-item {
+            color: #a0d8ff;
+        }
+        body.theme-professional .sidebar-item.active {
+            background: rgba(0, 0, 0, 0.75);
+            color: #a0d8ff;
+            border-left: 3px solid #4da6ff;
+            padding-left: 11px;
+        }
+        body.theme-professional .sidebar-item:hover {
+            background: rgba(0, 0, 0, 0.45);
+            color: #b3e0ff;
+        }
+        body.theme-professional .sidebar-item i {
+            color: #6bb3ff;
+        }
+        body.theme-professional .sidebar-item.active i {
+            color: #a0d8ff;
+        }
+
+        /* Storage más negro y profesional */
+        body.theme-professional .storage-pill {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #1e5ac9;
+        }
+        body.theme-professional #storage-bar {
+            background: linear-gradient(90deg, #1e5ac9, #4da6ff, #6bb3ff);
+            box-shadow: 0 0 8px rgba(77, 166, 255, 0.4);
+        }
+        body.theme-professional .storage-pill .text-white\/75,
+        body.theme-professional .storage-pill .text-white\/70 {
+            color: #6bb3ff !important;
+        }
+
+        /* Header y modals mucho más negros */
+        body.theme-professional header {
+            background: rgba(0, 0, 0, 0.92);
+            border-bottom: 1px solid #1e5ac9;
+        }
+
+        /* Modals elegant dark blue */
+        body.theme-professional .modal {
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid #1e5ac9;
+        }
+
+        /* User area elegant blue */
+        body.theme-professional .user-name {
+            color: #e0f0ff;
+        }
+        body.theme-professional .logout-btn {
+            color: #6bb3ff;
+            border-color: #3a7bc8;
+        }
+        body.theme-professional .logout-btn:hover {
+            color: #a0d8ff;
+            background: rgba(107, 179, 255, 0.1);
+        }
+
+        /* Folders label and quick folders */
+        body.theme-professional .folders-label {
+            color: #4da6ff !important;
+        }
+        body.theme-professional #quick-folders .sidebar-item {
+            color: #a0d8ff;
+        }
+        body.theme-professional .quick-folder-name {
+            color: #a0d8ff;
+        }
+        body.theme-professional .fa-folder {
+            color: #4da6ff !important;
+        }
+
+        /* Back button */
+        body.theme-professional #back-btn {
+            color: #4da6ff;
+        }
+        body.theme-professional #back-btn:hover {
+            color: #a0d8ff;
+        }
+
+        /* File type badges */
+        body.theme-professional .file-card .absolute.bg-white\/95 {
+            background: rgba(0, 0, 0, 0.8) !important;
+            color: #4da6ff !important;
+            border: 1px solid #1e5ac9;
+        }
+
+        /* Subtle text */
+        body.theme-professional .file-card .text-white\/50,
+        body.theme-professional .file-card .text-white\/45 {
+            color: #6bb3ff !important;
+        }
+
+        /* Title */
+        body.theme-professional .page-title {
+            color: #b3e0ff;
+        }
+
+        /* Calm the animations a bit for serious elegant feel */
+        body.theme-professional .file-card:hover {
+            transform: translateY(-5px) scale(1.01);
+        }
+        body.theme-professional .pill-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================
+           MODO PROFESIONAL - DEGRADADO AZUL ÉPICO ANIME STYLE (serio y profesional)
+           Azul claro → medio claro → medio oscuro → oscuro → negro
+           Aplicado a TODO absolutamente todo: botones, funciones, glow, brillo, cards, sidebar, hearts, logo, storage, etc.
+           Estilo anime épico hermoso pero serio, elegante y profesional.
+        ===================================================== */
+
+        /* Base for Professional blue theme */
+        body.theme-professional .pill-btn,
+        body.theme-professional .pill-btn-secondary,
+        body.theme-professional .file-card,
+        body.theme-professional .sidebar-item,
+        body.theme-professional .fa-folder,
+        body.theme-professional .logout-btn,
+        body.theme-professional .user-avatar,
+        body.theme-professional [style*="logo-profesional.jpg"],
+        body.theme-professional .fav-heart,
+        body.theme-professional .unfav-heart {
+            transition: color 0.18s ease, border-color 0.18s ease, 
+                        box-shadow 0.18s ease, filter 0.18s ease, transform 0.18s ease;
+        }
+
+        /* === BRIGHT SHINY EPIC BLUE GLOW ON INTERACTION (A TODO) === */
+
+        /* Buttons - epic anime blue glow on hover and press */
+        body.theme-professional .pill-btn {
+            background: linear-gradient(145deg, #0a2a4d, #1e3a6b);
+            border: 1px solid #3a7bc8;
+            color: #e0f0ff;
+            box-shadow: 0 4px 14px rgba(0, 42, 77, 0.5);
+        }
+        body.theme-professional .pill-btn:hover {
+            border-color: #4da6ff;
+            color: #b3e0ff;
+            box-shadow: 0 0 15px rgba(77, 166, 255, 0.6);
+            filter: brightness(1.05);
+        }
+        body.theme-professional .pill-btn:active {
+            border-color: #a0d8ff;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 0 0 4px rgba(77, 166, 255, 0.7),
+                        0 0 20px rgba(77, 166, 255, 0.8);
+            transform: scale(0.97) translateY(1px);
+        }
+
+        body.theme-professional .pill-btn-secondary {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #1e5ac9;
+            color: #6bb3ff;
+        }
+        body.theme-professional .pill-btn-secondary:hover {
+            border-color: #4da6ff;
+            color: #a0d8ff;
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 12px rgba(77, 166, 255, 0.5);
+        }
+        body.theme-professional .pill-btn-secondary:active {
+            border-color: #a0d8ff;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.65);
+            transform: scale(0.96);
+        }
+
+        /* Sidebar - epic blue on interaction */
+        body.theme-professional .sidebar-item:hover {
+            color: #a0d8ff;
+        }
+        body.theme-professional .sidebar-item:active,
+        body.theme-professional .sidebar-item.active {
+            color: #a0d8ff;
+            border-left-color: #a0d8ff;
+            text-shadow: 0 0 6px rgba(160, 216, 255, 0.5);
+            background: rgba(58, 123, 200, 0.25);
+        }
+
+        /* File cards - blue borders and epic glow on hover/press */
+        body.theme-professional .file-card {
+            border-color: #3a7bc8;
+        }
+        body.theme-professional .file-card:hover {
+            border-color: #6bb3ff;
+            box-shadow: 0 22px 55px rgba(0,0,0,0.65), 
+                        0 0 15px rgba(77, 166, 255, 0.55),
+                        0 0 0 1px rgba(77, 166, 255, 0.25) inset;
+        }
+        body.theme-professional .file-card:active {
+            border-color: #a0d8ff;
+            box-shadow: 0 26px 65px rgba(0,0,0,0.7), 
+                        0 0 0 3px rgba(77, 166, 255, 0.6) inset;
+        }
+        body.theme-professional .file-card.selected {
+            border-color: #6bb3ff !important;
+            box-shadow: 0 0 0 4px rgba(107, 179, 255, 0.4), 
+                        0 22px 60px rgba(0,0,0,0.65);
+        }
+
+        /* Elegant professional folder (SVG) - blue accent shines epic on interaction */
+        body.theme-professional .file-card:hover svg,
+        body.theme-professional .file-card:active svg {
+            filter: brightness(1.2) saturate(1.3) drop-shadow(0 0 6px rgba(107, 179, 255, 0.6));
+        }
+
+        /* Hearts - bright blue when liked ("me gusta") - full blue theme, no gold */
+        body.theme-professional .file-card .fav-heart i {
+            color: #a0d8ff;
+            text-shadow: 
+                0 0 8px #6bb3ff,
+                0 0 16px #6bb3ff,
+                0 0 26px #4da6ff;
+            filter: brightness(1.15) saturate(1.3);
+        }
+        body.theme-professional .file-card .fav-heart:hover i {
+            color: #b3e0ff;
+            text-shadow: 
+                0 0 10px #a0d8ff,
+                0 0 20px #a0d8ff,
+                0 0 32px #6bb3ff;
+            filter: brightness(1.25) saturate(1.4);
+            transform: scale(1.25);
+        }
+        /* Unfav subtle blue-gray */
+        body.theme-professional .file-card .unfav-heart {
+            color: #4a7aa3;
+        }
+
+        /* Storage bar - blue epic shine */
+        body.theme-professional .storage-pill:hover #storage-bar,
+        body.theme-professional .storage-pill:active #storage-bar {
+            filter: brightness(1.3) saturate(1.3);
+            box-shadow: 0 0 12px rgba(107, 179, 255, 0.6);
+        }
+
+        /* Professional logo avatar (custom image) - epic blue glow on the gold logo for shine */
+        body.theme-professional .user-avatar,
+        body.theme-professional [style*="logo-profesional.jpg"] {
+            border-color: #3a7bc8;
+        }
+        body.theme-professional .user-avatar:hover,
+        body.theme-professional [style*="logo-profesional.jpg"]:hover {
+            border-color: #6bb3ff;
+            box-shadow: 0 0 0 5px rgba(107, 179, 255, 0.35);
+            filter: brightness(1.15) saturate(1.2);
+        }
+        body.theme-professional .user-avatar:active,
+        body.theme-professional [style*="logo-profesional.jpg"]:active {
+            border-color: #a0d8ff;
+            box-shadow: 0 0 0 7px rgba(160, 216, 255, 0.6);
+            filter: brightness(1.25) saturate(1.3);
+        }
+
+        /* Folder icons and quick folders - blue shine */
+        body.theme-professional .fa-folder:hover {
+            color: #a0d8ff;
+        }
+        body.theme-professional .fa-folder:active {
+            color: #b3e0ff;
+            filter: drop-shadow(0 0 6px rgba(107, 179, 255, 0.7));
+        }
+
+        /* Logout button */
+        body.theme-professional .logout-btn:hover {
+            color: #a0d8ff;
+        }
+        body.theme-professional .logout-btn:active {
+            color: #b3e0ff;
+            text-shadow: 0 0 6px rgba(107, 179, 255, 0.5);
+        }
+
+        /* Logo text and header elements - epic blue glow */
+        body.theme-professional header:hover .logo-font {
+            filter: brightness(1.3) saturate(1.4);
+            text-shadow: 0 0 8px #6bb3ff, 0 0 16px #6bb3ff;
+        }
+        body.theme-professional header:hover .w-9.h-9.rounded-2xl {
+            filter: brightness(1.2) saturate(1.3);
+            border-color: #6bb3ff;
+        }
+
+        /* Storage labels shine blue */
+        body.theme-professional .storage-pill:hover {
+            color: #a0d8ff;
+        }
+        body.theme-professional .storage-pill:hover * {
+            color: #a0d8ff;
+        }
+
+        /* Logo text and header - epic blue glow (same azul as theme) */
+        body.theme-professional .logo-font {
+            transition: filter 0.2s ease, text-shadow 0.2s ease;
+        }
+        body.theme-professional header:hover .logo-font {
+            filter: brightness(1.3) saturate(1.4);
+            text-shadow: 0 0 8px #6bb3ff, 0 0 16px #6bb3ff;
+        }
+
+        body.theme-professional header .w-9.h-9.rounded-2xl {
+            transition: filter 0.2s ease, border-color 0.2s ease;
+        }
+        body.theme-professional header:hover .w-9.h-9.rounded-2xl {
+            filter: brightness(1.2) saturate(1.3);
+            border-color: #6bb3ff;
+        }
+
+        /* Storage labels shine blue on hover */
+        body.theme-professional .storage-pill {
+            transition: color 0.2s ease;
+        }
+        body.theme-professional .storage-pill:hover {
+            color: #a0d8ff;
+        }
+        body.theme-professional .storage-pill:hover * {
+            color: #a0d8ff;
+        }
+
+        /* Professional avatar logo image (the custom image) - blue glow on hover (mismo color azul, no gold) */
+        body.theme-professional [style*="logo-profesional.jpg"] {
+            transition: filter 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        body.theme-professional [style*="logo-profesional.jpg"]:hover {
+            filter: brightness(1.2) saturate(1.2);
+            border-color: #6bb3ff;
+            box-shadow: 0 0 0 6px rgba(107, 179, 255, 0.5);
+        }
+        body.theme-professional [style*="logo-profesional.jpg"]:active {
+            filter: brightness(1.35) saturate(1.3);
+            border-color: #a0d8ff;
+            box-shadow: 0 0 0 8px rgba(77, 166, 255, 0.65);
+        }
+
+        /* Logo text brilliant blue on interaction */
+        body.theme-professional .logo-font {
+            transition: filter 0.25s ease, text-shadow 0.25s ease;
+        }
+        body.theme-professional .main-panel:hover .logo-font {
+            filter: brightness(1.35) saturate(1.4);
+            text-shadow: 0 0 6px #6bb3ff, 0 0 12px #6bb3ff;
+        }
+
+        /* Unified blue glow on all accents for hover (mismo azul, epic but professional) */
+        body.theme-professional .storage-pill #storage-bar,
+        body.theme-professional .fa-folder,
+        body.theme-professional .pill-btn,
+        body.theme-professional .pill-btn-secondary,
+        body.theme-professional .sidebar-item,
+        body.theme-professional .file-card,
+        body.theme-professional .logout-btn {
+            transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        body.theme-professional .pill-btn:hover,
+        body.theme-professional .pill-btn-secondary:hover,
+        body.theme-professional .sidebar-item:hover,
+        body.theme-professional .logout-btn:hover {
+            color: #a0d8ff;
+            border-color: #6bb3ff;
+            box-shadow: 0 0 12px rgba(107, 179, 255, 0.5);
+            filter: brightness(1.1) saturate(1.15);
+        }
+
+        body.theme-professional .pill-btn:active,
+        body.theme-professional .pill-btn-secondary:active,
+        body.theme-professional .sidebar-item:active,
+        body.theme-professional .logout-btn:active {
+            color: #b3e0ff;
+            border-color: #a0d8ff;
+            box-shadow: 0 0 0 4px rgba(77, 166, 255, 0.6), 0 0 18px rgba(77, 166, 255, 0.7);
+            filter: brightness(1.2) saturate(1.25);
+        }
+
+        /* File card borders glow blue on hover */
+        body.theme-professional .file-card:hover {
+            border-color: #6bb3ff;
+            box-shadow: 0 0 12px rgba(107, 179, 255, 0.4);
+            filter: brightness(1.05) saturate(1.1);
+        }
+        body.theme-professional .file-card:active {
+            border-color: #a0d8ff;
+            box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.55), 0 22px 60px rgba(0,0,0,0.65);
+            filter: brightness(1.1) saturate(1.2);
+        }
+
+        /* Storage bar blue glow */
+        body.theme-professional .storage-pill:hover #storage-bar,
+        body.theme-professional .storage-pill:active #storage-bar {
+            filter: brightness(1.25) saturate(1.2);
+            box-shadow: 0 0 12px rgba(77, 166, 255, 0.6);
+        }
+
+        /* Other text accents blue on hover */
+        body.theme-professional .page-title,
+        body.theme-professional .folders-label,
+        body.theme-professional .quick-folder-name {
+            transition: color 0.2s ease;
+        }
+        body.theme-professional .main-panel:hover .page-title,
+        body.theme-professional .storage-pill:hover .folders-label,
+        body.theme-professional #quick-folders:hover .quick-folder-name {
+            color: #a0d8ff;
+        }
+
+        /* Heart / Me gusta in Professional: lighter beautiful gold when favorited */
+        body.theme-professional .file-card .heart-btn {
+            transition: color 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        body.theme-professional .file-card .unfav-heart {
+            color: #8c7f5e;  /* muted elegant gold */
+        }
+        body.theme-professional .file-card .unfav-heart:hover {
+            color: #c9a959;
+        }
+        body.theme-professional .file-card .fav-heart i {
+            color: #ffe066;  /* brillante, reluciente, épico y hermoso dorado */
+            text-shadow: 
+                0 0 6px #ffd700,
+                0 0 12px #ffd700,
+                0 0 20px #f0b400,
+                0 1px 2px rgba(255, 255, 200, 0.9);
+            filter: brightness(1.1) saturate(1.2);
+        }
+        body.theme-professional .file-card .fav-heart:hover i {
+            color: #fff59d;
+            text-shadow: 
+                0 0 8px #ffd700,
+                0 0 16px #ffd700,
+                0 0 28px #f0b400,
+                0 1px 3px rgba(255, 255, 200, 1);
+            transform: scale(1.25);
+            filter: brightness(1.2) saturate(1.3);
+        }
+
+        /* =====================================================
+           EPIC FLUID ANIMATIONS - Fluido y Épico en todo
+           ===================================================== */
+
+        /* Base smooth transitions for fluidity */
+        .sidebar-item,
+        .file-card,
+        .pill-btn,
+        .pill-btn-secondary,
+        .storage-pill,
+        .user-avatar,
+        .logout-btn,
+        button,
+        .main-panel {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.2s ease,
+                        border-color 0.2s ease,
+                        background 0.2s ease,
+                        filter 0.2s ease;
+        }
+
+        /* Epic sidebar hovers - lift + icon pop */
+        .sidebar-item {
+            position: relative;
+        }
+        .sidebar-item:hover {
+            transform: translateX(4px);
+            background: rgba(255,255,255,0.07);
+        }
+        .sidebar-item:hover i {
+            transform: scale(1.15) rotate(3deg);
+        }
+        .sidebar-item.active {
+            transform: none;
+        }
+        .sidebar-item i {
+            transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        /* Super fluid & epic file cards */
+        .file-card {
+            will-change: transform;
+            animation: cardPopEpic 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+        .file-card:hover {
+            transform: translateY(-10px) scale(1.025) !important;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.65),
+                        0 0 0 1px rgba(216,182,122,0.5) inset,
+                        0 0 50px rgba(167,139,250,0.35) !important;
+            border-color: #e8d19f;
+        }
+        .file-card:active {
+            transform: scale(0.985) !important;
+            transition: transform 0.08s ease;
+        }
+        .file-card.selected {
+            animation: selectedPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes cardPopEpic {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes selectedPulse {
+            0%, 100% { box-shadow: 0 0 0 6px rgba(167,139,250,0.38), 0 18px 55px rgba(0,0,0,0.58); }
+            50% { box-shadow: 0 0 0 10px rgba(167,139,250,0.55), 0 18px 55px rgba(0,0,0,0.58); }
+        }
+
+        /* Heart favorite - epic pop */
+        .file-card .fa-heart {
+            transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), color 0.2s ease;
+        }
+        .file-card .fa-heart:hover {
+            transform: scale(1.3);
+        }
+
+        /* Default heart states (for Cosmic / Anime) */
+        .file-card .heart-btn.fav-heart {
+            color: #ff8ed8;
+        }
+        .file-card .heart-btn.unfav-heart {
+            color: rgba(255,255,255,0.32);
+        }
+        .file-card .heart-btn.unfav-heart:hover {
+            color: rgba(255,255,255,0.55);
+        }
+        .heart-pop {
+            animation: heartEpicPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes heartEpicPop {
+            0% { transform: scale(0.6); }
+            40% { transform: scale(1.5); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        /* Epic pill buttons - scale + glow on hover */
+        .pill-btn, .pill-btn-secondary {
+            position: relative;
+            overflow: hidden;
+        }
+        .pill-btn:hover, .pill-btn-secondary:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 10px 30px rgba(124,92,255,0.5);
+        }
+        .pill-btn:active, .pill-btn-secondary:active {
+            transform: scale(0.96);
+        }
+        /* Subtle moving shine on buttons for epic feel */
+        .pill-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+            transition: left 0.6s;
+        }
+        .pill-btn:hover::after {
+            left: 200%;
+        }
+
+        /* FAB - more dramatic epic entrance and hover */
+        #fab {
+            transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+            animation: fabPop 0.5s cubic-bezier(0.34,1.56,0.64,1) backwards;
+        }
+        #fab:hover {
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 0 40px rgba(124,92,255,0.9);
+        }
+        #fab:active {
+            transform: scale(0.9) rotate(-4deg);
+        }
+        @keyframes fabPop {
+            from { transform: scale(0.6) translateY(30px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Logo epic breathing glow (very subtle and premium) */
+        .logo-font {
+            animation: logoBreath 4.5s ease-in-out infinite alternate;
+        }
+        @keyframes logoBreath {
+            from { filter: drop-shadow(0 0 7px rgba(167,139,250,0.55)); }
+            to { filter: drop-shadow(0 0 16px rgba(167,139,250,0.85)); }
+        }
+
+        /* Header user avatar epic ring pulse on hover */
+        .user-avatar {
+            transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+        }
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 4px rgba(167,139,250,0.3), 0 0 20px rgba(167,139,250,0.4);
+        }
+
+        /* View transition - fluid crossfade + slide for epic feel */
+        #items-container.view-transition {
+            animation: viewFluid 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        @keyframes viewFluid {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Storage bar epic fill */
+        #storage-bar {
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Toast - slides in from side with pop */
+        #toast-container > div {
+            animation: toastEpic 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+        @keyframes toastEpic {
+            from {
+                opacity: 0;
+                transform: translateX(30px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* Modals - already have pop, make it more premium */
+        .modal {
+            animation: modalEpic 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+        @keyframes modalEpic {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Context menu pop */
+        #context-menu {
+            animation: contextPop 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+        @keyframes contextPop {
+            from { opacity: 0; transform: scale(0.85) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Quick folders stagger entrance */
+        #quick-folders .sidebar-item {
+            animation: sideItemPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+        #quick-folders .sidebar-item:nth-child(1) { animation-delay: 40ms; }
+        #quick-folders .sidebar-item:nth-child(2) { animation-delay: 80ms; }
+        #quick-folders .sidebar-item:nth-child(3) { animation-delay: 120ms; }
+        #quick-folders .sidebar-item:nth-child(4) { animation-delay: 160ms; }
+
+        /* Make sure animations respect the 3 themes */
+        .theme-anime .file-card:hover {
+            transform: translateY(-12px) scale(1.04) !important;
+            box-shadow: 0 32px 75px rgba(0,0,0,0.7), 0 0 60px rgba(255,42,109,0.5) !important;
+        }
+        .theme-anime .pill-btn:hover {
+            box-shadow: 0 12px 35px rgba(255,42,109,0.65);
+        }
+
+        /* Reduce motion respect + performance */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#1f163d] text-slate-200 theme-cosmic night-mode">
+    
+    <!-- Cosmic background -->
+    <div class="cosmic-bg" id="cosmic-bg"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 px-5 md:px-8 py-[17px] flex items-center justify-between">
+        <div class="flex items-center gap-x-3">
+            <button onclick="toggleDrawer()" class="md:hidden w-9 h-9 flex items-center justify-center text-white/75 hover:text-white">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+            
+            <div class="flex items-center gap-x-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-400 flex items-center justify-center shadow-[0_0_18px_rgba(167,139,250,0.65)]">
+                    <i class="fas fa-cloud text-white text-[21px]"></i>
+                </div>
+                <span class="logo-font">NexusCore</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-x-2 md:gap-x-3">
+            <div class="relative w-[205px] hidden md:block">
+                <input id="search-input" type="text" placeholder="Buscar..." 
+                       class="w-full bg-white/10 border border-white/20 pl-10 py-[8px] text-sm rounded-[999px] outline-none text-white placeholder:text-white/55 focus:border-white/40"
+                       oninput="filterItems()">
+                <i class="fas fa-search absolute left-4 top-[10px] text-white/50 text-sm"></i>
+            </div>
+
+            <button onclick="showConfigModal()" class="w-9 h-9 flex items-center justify-center text-white/75 hover:text-white text-xl" title="Configuración de temas y estilos">
+                <i class="fas fa-cog"></i>
+            </button>
+            
+            <div id="user-area" class="flex items-center gap-x-2"></div>
+            <div id="install-hint" onclick="window.installPWA && window.installPWA()" 
+                 style="font-size:9px; padding:2px 5px; border-radius:3px; background:rgba(255,255,255,0.08); margin-left:4px; cursor:pointer; white-space:nowrap; display:none; align-items:center; gap:3px;" 
+                 title="Instalar como app (PWA para celular y Windows 11)">📲 Instalar</div>
+        </div>
+    </header>
+
+    <div class="flex px-4 md:px-7 pb-7 gap-6 relative z-10">
+        
+        <!-- Sidebar (tuned to match new reference image) -->
+        <div class="hidden md:flex w-60 flex-col pt-1 sidebar">
+            <div class="space-y-1 pr-3">
+                <button onclick="goToRoot()" class="sidebar-item w-full text-left" id="btn-home">
+                    <i class="fas fa-home w-4 text-white"></i>
+                    <span>Mi Unidad</span>
+                </button>
+                <button onclick="showRecent()" class="sidebar-item w-full text-left" id="btn-recent">
+                    <i class="fas fa-history w-4 text-[#b8a8d4]"></i>
+                    <span>Recientes</span>
+                </button>
+                <button onclick="showFavorites()" class="sidebar-item w-full text-left" id="btn-fav">
+                    <i class="fas fa-heart w-4 text-[#ff8ed8]"></i>
+                    <span>Favoritos</span>
+                </button>
+                <button onclick="showTrash()" class="sidebar-item w-full text-left relative" id="btn-trash">
+                    <i class="fas fa-trash w-4 text-[#f0a36b]"></i>
+                    <span>Papelera</span>
+                    <span id="trash-count" class="ml-auto px-1.5 py-[1px] text-[9px] rounded-full bg-red-500 text-white font-bold min-w-[16px] text-center">0</span>
+                </button>
+            </div>
+
+            <div class="mt-7 px-1">
+                <div class="text-[10px] tracking-[2.2px] font-semibold text-white/30 px-4 mb-[3px] folders-label">CARPETAS</div>
+                <div id="quick-folders" class="text-sm space-y-[1px] px-1"></div>
+            </div>
+
+            <!-- Storage pill exactly like reference -->
+            <div class="mt-auto mx-1 mt-6 storage-pill">
+                <div class="font-medium text-white/75 text-[10.5px] mb-1.5">Almacenamiento</div>
+                <div class="h-1.5 bg-[#1f1a33] rounded-full mb-1.5 overflow-hidden">
+                    <div id="storage-bar" class="h-1.5 bg-white/80 transition-all" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-white/70">
+                    <span id="storage-text">0 KB</span>
+                    <span id="storage-free">100 MB libres</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <div class="main-panel p-6 md:p-7">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-x-2.5">
+                        <button onclick="goBack()" id="back-btn" 
+                                class="hidden md:flex items-center gap-x-2 px-2 py-1.5 text-sm text-white/55 hover:text-white/90 transition-colors">
+                            <i class="fas fa-arrow-left"></i>
+                            <span class="font-medium">Atrás</span>
+                        </button>
+                        <div id="page-title" class="page-title"></div>
+                    </div>
+                    
+                    <div class="hidden md:flex items-center gap-x-2">
+                        <button onclick="createNewFolder()" 
+                                class="pill-btn-secondary flex items-center gap-x-2 text-sm">
+                            <i class="fas fa-folder-plus"></i>
+                            <span>Nueva carpeta</span>
+                        </button>
+
+                        <button onclick="document.getElementById('file-input').click()" 
+                                class="pill-btn flex items-center gap-x-2 text-sm">
+                            <i class="fas fa-upload"></i>
+                            <span>Subir archivos</span>
+                        </button>
+                        
+                        <select id="sort-select" onchange="render()" 
+                                class="text-sm bg-white/5 border border-white/15 text-white/85 rounded-[999px] px-4 py-[7px] outline-none">
+                            <option value="name-asc">Nombre A-Z</option>
+                            <option value="date-desc">Más recientes</option>
+                            <option value="size-desc">Tamaño mayor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="items-container" 
+                     class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-[15px] view-transition">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-50 bottom-nav border-t border-white/10">
+        <div class="flex text-xs">
+            <button onclick="goToRoot()" class="flex-1 py-[13px] flex flex-col items-center text-white/70" id="nav-home">
+                <i class="fas fa-home text-[21px] mb-px"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Unidad</span>
+            </button>
+            <button onclick="showRecent()" class="flex-1 py-[13px] flex flex-col items-center text-white/70" id="nav-recent">
+                <i class="fas fa-history text-[21px] mb-px"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Recientes</span>
+            </button>
+            <button onclick="showFavorites()" class="flex-1 py-[13px] flex flex-col items-center text-white/70" id="nav-fav">
+                <i class="fas fa-heart text-[21px] mb-px text-rose-400"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Favoritos</span>
+            </button>
+            <button onclick="showTrash()" class="flex-1 py-[13px] flex flex-col items-center text-white/70 relative" id="nav-trash">
+                <i class="fas fa-trash text-[21px] mb-px text-red-400"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Papelera</span>
+                <span id="trash-count-mobile" class="absolute top-[7px] right-[26%] text-[8px] bg-red-500/90 text-white px-[5px] rounded-full font-semibold">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="drawer" onclick="toggleDrawer()" class="md:hidden hidden fixed inset-0 bg-black/75 z-[100]">
+        <div onclick="event.stopImmediatePropagation()" class="drawer w-72 h-full p-5" style="background:rgba(36,26,62,0.97);backdrop-filter:blur(24px);border-right:1px solid rgba(167,139,250,0.22)">
+            <div class="flex justify-between mb-6">
+                <div class="flex items-center gap-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-400 rounded-2xl flex items-center justify-center shadow">
+                        <i class="fas fa-cloud text-white"></i>
+                    </div>
+                    <span class="logo-font text-xl">NexusCore</span>
+                </div>
+                <button onclick="toggleDrawer()" class="text-3xl leading-none text-white/70">×</button>
+            </div>
+            <div class="space-y-1 text-[15px]">
+                <button onclick="goToRoot();toggleDrawer()" class="w-full text-left px-4 py-3 rounded-[999px] flex items-center gap-x-3 text-white/90" id="drawer-home">
+                    <i class="fas fa-home w-5"></i> <span class="font-medium">Mi Unidad</span>
+                </button>
+                <button onclick="showRecent();toggleDrawer()" class="w-full text-left px-4 py-3 rounded-[999px] flex items-center gap-x-3 text-white/90" id="drawer-recent">
+                    <i class="fas fa-history w-5"></i> <span class="font-medium">Recientes</span>
+                </button>
+                <button onclick="showFavorites();toggleDrawer()" class="w-full text-left px-4 py-3 rounded-[999px] flex items-center gap-x-3 text-white/90" id="drawer-fav">
+                    <i class="fas fa-heart w-5 text-rose-400"></i> <span class="font-medium">Favoritos</span>
+                </button>
+                <button onclick="showTrash();toggleDrawer()" class="w-full text-left px-4 py-3 rounded-[999px] flex items-center gap-x-3 text-white/90" id="drawer-trash">
+                    <i class="fas fa-trash w-5 text-red-400"></i> <span class="font-medium">Papelera</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="hidden fixed bg-white/95 text-slate-900 border border-white/30 rounded-2xl shadow-2xl py-1 z-[200] w-52 text-sm"></div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" onclick="if(event.target.id==='preview-modal') closePreviewModal()" 
+         class="hidden fixed inset-0 bg-black/85 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="rounded-3xl w-full max-w-md overflow-hidden modal">
+            <div class="px-5 py-4 border-b border-white/15 flex justify-between">
+                <div id="modal-filename" class="font-semibold text-white/95"></div>
+                <button onclick="closePreviewModal()" class="text-2xl text-white/60">×</button>
+            </div>
+            <div id="modal-body" class="p-6"></div>
+            <div class="p-4 border-t border-white/15 flex gap-3">
+                <button onclick="downloadCurrentFile()" class="flex-1 py-3 rounded-[999px] bg-gradient-to-r from-[#7c5cff] to-[#a78bfa] text-white font-semibold">Descargar</button>
+                <button onclick="deleteCurrentFile()" class="flex-1 py-3 rounded-[999px] border border-red-400/50 text-red-300 font-semibold">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" onclick="if(event.target.id==='login-modal') closeLoginModal()" 
+         class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="rounded-3xl w-full max-w-sm overflow-hidden modal">
+            <div class="px-6 py-5 border-b border-white/15 flex items-center justify-between">
+                <div>
+                    <div class="font-semibold text-lg text-white">Iniciar sesión</div>
+                    <div class="text-white/50 text-xs">NexusCore • Almacenamiento seguro</div>
+                </div>
+                <button onclick="closeLoginModal()" class="text-3xl leading-none text-white/60 hover:text-white/90">×</button>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-white/60 mb-1.5">Correo electrónico</label>
+                        <input id="login-email" type="email" value="steven@nexuscore.com" 
+                               class="w-full bg-white/5 border border-white/20 focus:border-white/40 text-white placeholder:text-white/40 rounded-2xl px-4 py-[11px] text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-white/60 mb-1.5">Contraseña</label>
+                        <input id="login-password" type="password" value="demo" 
+                               class="w-full bg-white/5 border border-white/20 focus:border-white/40 text-white placeholder:text-white/40 rounded-2xl px-4 py-[11px] text-sm outline-none">
+                    </div>
+                    
+                    <button onclick="performLogin()" 
+                            class="w-full pill-btn justify-center py-3 text-sm mt-1">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        <span>Iniciar sesión</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-x-2 pt-1">
+                        <button onclick="quickDemoLogin()" 
+                                class="flex-1 text-xs py-2.5 rounded-[999px] border border-white/20 hover:bg-white/5 text-white/80">
+                            Usar cuenta demo
+                        </button>
+                    </div>
+                    
+                    <div class="text-center text-[10px] text-white/40 pt-1">
+                        Demo: cualquier contraseña funciona • Datos guardados localmente
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuración / Temas Modal -->
+    <div id="config-modal" onclick="if(event.target.id==='config-modal') closeConfigModal()" 
+         class="hidden fixed inset-0 bg-black/80 z-[110] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="rounded-3xl w-full max-w-lg overflow-hidden modal">
+            <!-- Header -->
+            <div class="px-6 py-5 border-b border-white/15 flex items-center justify-between bg-white/5">
+                <div class="flex items-center gap-x-3">
+                    <i class="fas fa-palette text-xl text-white/80"></i>
+                    <div>
+                        <div class="font-semibold text-lg text-white">Configuración</div>
+                        <div class="text-white/50 text-xs -mt-0.5">Personaliza la apariencia de NexusCore</div>
+                    </div>
+                </div>
+                <button onclick="closeConfigModal()" class="text-3xl leading-none text-white/60 hover:text-white/90">×</button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- Temas -->
+                <div>
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <div class="font-semibold text-sm tracking-wide text-white/90">TEMAS / ESTILOS</div>
+                        <div onclick="resetToDefaultTheme()" class="text-xs text-white/50 hover:text-white/80 cursor-pointer flex items-center gap-1">
+                            <i class="fas fa-undo text-[10px]"></i> <span>Restablecer</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="theme-options">
+                        <!-- Theme cards injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button onclick="window.installPWA && window.installPWA()" class="w-full text-xs py-2 rounded-[999px] border border-white/20 hover:bg-white/5 text-white/80">
+                        Instalar como App (PWA para celular y Windows 11)
+                    </button>
+                </div>
+
+                <div class="border-t border-white/10 pt-4 text-xs text-white/50">
+                    Los cambios se guardan automáticamente y se aplican en toda la interfaz.
+                    <span class="block mt-1">El tema actual se recuerda al recargar la página.</span>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-white/15 bg-white/5 flex justify-end gap-x-2">
+                <button onclick="closeConfigModal()" 
+                        class="px-5 py-2 text-sm rounded-[999px] border border-white/25 hover:bg-white/10 text-white/80">Cerrar</button>
+                <button onclick="applyCurrentThemeSelection(); closeConfigModal()" 
+                        class="pill-btn px-6 text-sm">Aplicar y guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-[300]"></div>
+
+    <script>
+        let files = [];
+        let currentParentId = null;
+        let currentView = 'drive';
+        let searchTerm = '';
+        let currentPreviewFile = null;
+        let selectedItems = new Set();
+        let currentUser = null;
+        let currentTheme = 'cosmic';
+        let undoStack = [];
+        // Night mode is now permanent (dark epic aesthetic)
+        let isNightMode = true;
+
+        function saveData() { localStorage.setItem('nexuscore_data', JSON.stringify(files)); }
+        
+        function loadData() {
+            const s = localStorage.getItem('nexuscore_data');
+            files = s ? JSON.parse(s) : [
+                {id:1, name:"Documentos", isFolder:true, parentId:null, size:0, date:new Date().toISOString(), isFavorite:false, deleted:false},
+                {id:2, name:"Photos", isFolder:true, parentId:null, size:0, date:new Date().toISOString(), isFavorite:false, deleted:false},
+                {id:3, name:"Index Html", isFolder:false, parentId:null, size:49920, date:new Date().toISOString(), content:"data:text/html;base64,PGh0bWw+PGhlYWQ+PHRpdGxlPk5leHVzQ29yZTwvdGl0bGU+PC9oZWFkPjxib2R5PjxwPlRoaXMgaXMgYSBjdXRlIGNsb3VkIGRlbW8uPC9wPjwvYm9keT48L2h0bWw+", mime:"text/html", isFavorite:true, deleted:false},
+                {id:4, name:"Plan_2026.txt", isFolder:false, parentId:1, size:178, date:new Date().toISOString(), content:"data:text/plain;base64,UGxhbiAyMDI2", mime:"text/plain", isFavorite:false, deleted:false}
+            ];
+        }
+
+        // Night mode locked permanently (beautiful dark epic look)
+        function applyNightMode() {
+            const body = document.body;
+            body.classList.add('night-mode');
+            body.classList.remove('day-mode');
+            // No icon update needed anymore (cog button for config)
+        }
+
+        function initNightMode() {
+            // Always force the dark epic night aesthetic
+            applyNightMode();
+            // Clean any old day preference
+            try { localStorage.removeItem('nexuscore_night_mode'); } catch (e) {}
+        }
+
+        function goToRoot() {
+            currentParentId = null;
+            currentView = 'drive';
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            render();
+            highlightBottomNav('nav-home');
+            highlightSidebar('btn-home');
+        }
+
+        function goBack() {
+            if (currentParentId) {
+                const parent = files.find(f => f.id === currentParentId);
+                currentParentId = parent ? parent.parentId : null;
+                render();
+            } else {
+                goToRoot();
+            }
+        }
+
+        function showRecent() {
+            currentView = 'recent';
+            currentParentId = null;
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            render();
+            highlightBottomNav('nav-recent');
+            highlightSidebar('btn-recent');
+        }
+
+        function showFavorites() {
+            currentView = 'favorites';
+            currentParentId = null;
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            render();
+            highlightBottomNav('nav-fav');
+            highlightSidebar('btn-fav');
+        }
+
+        function showTrash() {
+            currentView = 'trash';
+            currentParentId = null;
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            render();
+            highlightBottomNav('nav-trash');
+            highlightSidebar('btn-trash');
+        }
+
+        function highlightBottomNav(activeId) {
+            ['nav-home','nav-recent','nav-fav','nav-trash'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('nav-active');
+            });
+            const active = document.getElementById(activeId);
+            if (active) active.classList.add('nav-active');
+        }
+
+        function highlightSidebar(activeBtnId) {
+            ['btn-home','btn-recent','btn-fav','btn-trash'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('active');
+            });
+            const active = document.getElementById(activeBtnId);
+            if (active) active.classList.add('active');
+        }
+
+        function getItems() {
+            let items = [];
+
+            if (currentView === 'trash') items = files.filter(f => f.deleted);
+            else if (currentView === 'favorites') items = files.filter(f => f.isFavorite && !f.deleted);
+            else if (currentView === 'recent') items = files.filter(f => !f.deleted && !f.isFolder).sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,15);
+            else if (searchTerm) items = files.filter(f => !f.deleted && f.name.toLowerCase().includes(searchTerm.toLowerCase()));
+            else items = files.filter(f => f.parentId === currentParentId && !f.deleted);
+
+            const sortVal = document.getElementById('sort-select')?.value || 'name-asc';
+            const [sortBy, dir] = sortVal.split('-');
+
+            items.sort((a,b) => {
+                if (a.isFolder && !b.isFolder) return -1;
+                if (!a.isFolder && b.isFolder) return 1;
+                if (sortBy === 'name') return a.name.localeCompare(b.name) * (dir==='asc'?1:-1);
+                if (sortBy === 'date') return new Date(b.date) - new Date(a.date);
+                if (sortBy === 'size') return (b.size||0) - (a.size||0);
+                return 0;
+            });
+
+            return items;
+        }
+
+        function clearSelection() {
+            selectedItems.clear();
+            render();
+        }
+
+        function renderQuickFolders() {
+            const container = document.getElementById('quick-folders');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const topFolders = files.filter(f => f.isFolder && !f.deleted && f.parentId === null);
+
+            topFolders.forEach(folder => {
+                const div = document.createElement('div');
+                div.className = 'sidebar-item flex items-center gap-x-2.5 px-3 py-[6px] text-sm cursor-pointer hover:bg-white/5 rounded-[999px]';
+                div.innerHTML = `
+                    <i class="fas fa-folder w-4 text-[#d8b67a]"></i>
+                    <span class="truncate quick-folder-name">${folder.name}</span>
+                `;
+
+                // Click to open folder
+                div.onclick = () => {
+                    currentParentId = folder.id;
+                    currentView = 'drive';
+                    searchTerm = '';
+                    document.getElementById('search-input').value = '';
+                    render();
+                    highlightBottomNav('nav-home');
+                    highlightSidebar('btn-home');
+                };
+
+                // Drag & Drop to move items into this folder (sidebar)
+                div.ondragover = e => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    div.classList.add('drop-target');
+                };
+                div.ondragleave = () => div.classList.remove('drop-target');
+                div.ondrop = e => {
+                    e.preventDefault();
+                    div.classList.remove('drop-target');
+                    handleDropOnFolder(folder.id, e);
+                };
+
+                container.appendChild(div);
+            });
+        }
+
+        function render() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+            container.classList.remove('view-transition');
+            // Trigger reflow for fluid re-entrance animation
+            void container.offsetWidth;
+            container.classList.add('view-transition');
+
+            const items = getItems();
+            const titleEl = document.getElementById('page-title');
+            const backBtn = document.getElementById('back-btn');
+
+            let title = 'Mi Unidad';
+            if (currentView === 'trash') title = 'Papelera';
+            else if (currentView === 'favorites') title = 'Favoritos';
+            else if (currentView === 'recent') title = 'Recientes';
+            else if (currentParentId) {
+                const f = files.find(x => x.id === currentParentId);
+                if (f) title = f.name;
+            }
+            titleEl.textContent = title;
+
+            if (backBtn) backBtn.classList.toggle('hidden', !currentParentId || currentView !== 'drive');
+
+            renderQuickFolders();
+
+            if (items.length === 0) {
+                let emptyHTML = '';
+                if (currentView === 'trash') {
+                    emptyHTML = `
+                        <div class="col-span-full py-20 text-center">
+                            <i class="fas fa-trash text-6xl text-red-400/30 mb-5"></i>
+                            <div class="text-[17px] font-semibold mb-1.5 text-white/80">La papelera está vacía</div>
+                            <div class="text-white/45 mb-6 text-sm">Los archivos eliminados aparecerán aquí</div>
+                        </div>`;
+                } else {
+                    emptyHTML = `
+                        <div class="col-span-full py-20 text-center">
+                            <i class="fas fa-folder-open text-6xl text-white/20 mb-5"></i>
+                            <div class="text-[17px] font-semibold mb-1.5 text-white/80">No hay elementos aquí</div>
+                            <div class="text-white/45 text-sm">Sube archivos o crea carpetas para empezar</div>
+                        </div>`;
+                }
+                container.innerHTML = emptyHTML;
+                updateStorage();
+                updateTrashCount();
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const iconData = getIcon(item);
+                const div = document.createElement('div');
+                const isSelected = selectedItems.has(item.id);
+                
+                div.className = `file-card cursor-pointer ${isSelected ? 'selected' : ''}`;
+                div.style.animationDelay = `${index * 38}ms`;  // More epic staggered entrance
+                div.draggable = true;   // Enable dragging
+
+                const childCount = files.filter(f => f.parentId === item.id && !f.deleted).length;
+                const metaLeft = item.isFolder ? `${childCount} elem.` : formatSize(item.size);
+                const dateStr = new Date(item.date).toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
+
+                let inner = `
+                    <div class="flex justify-center mb-1 relative">
+                        <div class="kawaii-icon">
+                            ${iconData.html || ''}
+                        </div>
+                        ${!item.isFolder ? `
+                            <div class="absolute top-[2px] right-[2px] text-[7.8px] px-1.5 py-px rounded bg-white/95 text-[#5C7AC0] font-extrabold tracking-wider shadow" style="font-size:7.8px; line-height:1;">
+                                ${item.name.split('.').pop().toUpperCase()}
+                            </div>` : ''}
+                        <div class="shine"></div>
+                    </div>
+
+                    <div class="font-semibold text-[15px] leading-tight mb-[3px] px-1">${item.name}</div>
+
+                    <div class="flex items-center justify-between px-1 text-[11.5px]">
+                        <div>${metaLeft}</div>
+                        <div class="flex items-center gap-x-1">
+                            <span>${dateStr}</span>
+                            ${currentView !== 'trash' ? `
+                                <button onclick="event.stopImmediatePropagation(); toggleFavorite(${item.id}, this)" 
+                                        class="text-[15px] transition-all ml-0.5 heart-btn ${item.isFavorite ? 'fav-heart' : 'unfav-heart'}">
+                                    <i class="fas fa-heart"></i>
+                                </button>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                div.innerHTML = inner;
+
+                // Drag start
+                div.ondragstart = e => {
+                    const idsToMove = (selectedItems.size > 0 && selectedItems.has(item.id)) 
+                        ? Array.from(selectedItems) 
+                        : [item.id];
+                    
+                    e.dataTransfer.setData('text/plain', JSON.stringify(idsToMove));
+                    e.dataTransfer.effectAllowed = 'move';
+                    div.classList.add('opacity-50');
+                    document.body.classList.add('dragging');
+                };
+                div.ondragend = () => {
+                    div.classList.remove('opacity-50');
+                    document.body.classList.remove('dragging');
+                    // Safety cleanup: hide any upload overlay that might have appeared during internal drag
+                    document.querySelectorAll('div.fixed.inset-0').forEach(el => {
+                        el.classList.remove('flex');
+                        el.classList.add('hidden');
+                    });
+                };
+
+                // Folders accept drops (strong visual)
+                if (item.isFolder) {
+                    div.ondragover = e => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        div.classList.add('drop-target');
+                    };
+                    div.ondragleave = () => div.classList.remove('drop-target');
+                    div.ondrop = e => {
+                        e.preventDefault();
+                        div.classList.remove('drop-target');
+                        handleDropOnFolder(item.id, e);
+                    };
+                }
+
+                div.onclick = (e) => {
+                    const isTrash = currentView === 'trash';
+
+                    // In trash: allow normal 1-click selection (for Ctrl+A, multi-select, toolbar actions)
+                    // but do not auto-open/preview or show "Restaura primero" on single click
+                    if (isTrash) {
+                        if (e.ctrlKey || e.metaKey) {
+                            e.stopImmediatePropagation();
+                            if (selectedItems.has(item.id)) selectedItems.delete(item.id);
+                            else selectedItems.add(item.id);
+                            render();
+                            return;
+                        }
+
+                        // Single click in trash: just select this item (enables easy selection)
+                        selectedItems.clear();
+                        selectedItems.add(item.id);
+                        render();
+                        return;
+                    }
+
+                    // Normal (non-trash) behavior
+                    if (e.ctrlKey || e.metaKey) {
+                        e.stopImmediatePropagation();
+                        if (selectedItems.has(item.id)) selectedItems.delete(item.id);
+                        else selectedItems.add(item.id);
+                        render();
+                        return;
+                    }
+
+                    if (selectedItems.has(item.id)) {
+                        if (item.isFolder) { 
+                            currentParentId = item.id; 
+                            currentView = 'drive'; 
+                            selectedItems.clear();
+                            render(); 
+                        } else if (item.mime && (item.mime.startsWith('image/') || item.mime.startsWith('text/'))) {
+                            showPreview(item);
+                        } else {
+                            downloadFile(item.id);
+                        }
+                    } else {
+                        selectedItems.clear();
+                        selectedItems.add(item.id);
+                        render();
+                    }
+                };
+
+                div.ondblclick = () => {
+                    if (currentView === 'trash') {
+                        // Double-click in trash: restore the item (convenient)
+                        restoreItem(item.id);
+                        return;
+                    }
+                    if (item.isFolder) { 
+                        currentParentId = item.id; 
+                        currentView = 'drive'; 
+                        selectedItems.clear();
+                        render(); 
+                    } else if (item.mime && (item.mime.startsWith('image/') || item.mime.startsWith('text/'))) {
+                        showPreview(item);
+                    } else {
+                        downloadFile(item.id);
+                    }
+                };
+
+                div.oncontextmenu = e => { e.preventDefault(); showContextMenu(e, item); };
+                container.appendChild(div);
+            });
+
+            updateStorage();
+            updateTrashCount();
+        }
+
+        // Handle dropping one or more items onto a folder (or root when targetFolderId = null)
+        function handleDropOnFolder(targetFolderId, e) {
+            let ids = [];
+            try {
+                const raw = e.dataTransfer.getData('text/plain');
+                ids = JSON.parse(raw);
+                if (!Array.isArray(ids)) ids = [parseInt(raw, 10)];
+            } catch {
+                const single = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                if (single) ids = [single];
+            }
+
+            if (!ids.length) return;
+
+            const targetFolder = targetFolderId ? files.find(f => f.id === targetFolderId) : null;
+            const isRoot = targetFolderId === null;
+
+            if (!isRoot && (!targetFolder || !targetFolder.isFolder)) return;
+
+            let movedCount = 0;
+            let blocked = false;
+
+            ids.forEach(draggedId => {
+                if (!isRoot && draggedId === targetFolderId) {
+                    blocked = true;
+                    return;
+                }
+
+                const draggedItem = files.find(f => f.id === draggedId);
+                if (!draggedItem) return;
+
+                undoStack.push({type: 'move', id: draggedId, oldParent: draggedItem.parentId});
+
+                // Prevent cycles when dropping into a folder
+                if (!isRoot) {
+                    let current = targetFolderId;
+                    let isCycle = false;
+                    while (current) {
+                        if (current === draggedId) {
+                            isCycle = true;
+                            break;
+                        }
+                        const parent = files.find(f => f.id === current);
+                        current = parent ? parent.parentId : null;
+                    }
+                    if (isCycle) {
+                        blocked = true;
+                        return;
+                    }
+                }
+
+                draggedItem.parentId = targetFolderId;  // null = root
+                movedCount++;
+            });
+
+            if (movedCount > 0) {
+                selectedItems.clear();
+                saveData();
+                render();
+                if (isRoot) {
+                    showToast(movedCount === 1 ? 'Movido a Mi Unidad' : `${movedCount} elementos movidos a Mi Unidad`);
+                } else {
+                    const folderName = targetFolder.name;
+                    showToast(movedCount === 1 
+                        ? `Movido a "${folderName}"` 
+                        : `${movedCount} elementos movidos a "${folderName}"`);
+                }
+            } else if (blocked) {
+                showToast('No se puede mover una carpeta dentro de sí misma o en una subcarpeta');
+            }
+        }
+
+        function getIcon(item) {
+            if (item.isFolder) {
+                if (currentTheme === 'professional') {
+                    // Elegant dark blue serious luxury folder - no kawaii, full serious, epic anime professional style
+                    return {
+                        html: `
+                            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Main body - deep navy blue -->
+                                <path d="M10 22 Q10 15 18 15 L28 15 Q33 15 35 20 L58 20 Q65 20 65 27 L65 55 Q65 62 58 62 L14 62 Q10 62 10 58 Z" fill="#0a1f3d" stroke="#1e5ac9" stroke-width="1.5"/>
+                                <!-- Elegant blue tab -->
+                                <path d="M10 22 Q10 15 18 15 L28 15 Q33 15 35 20 L38 24 Q40 27 46 27 L58 27 Q62 27 62 32" fill="#3a7bc8" stroke="#6bb3ff" stroke-width="1"/>
+                                <!-- Subtle blue inner highlight / emboss -->
+                                <path d="M13 25 Q13 19 19 19 L29 19 Q33 19 35 23 L57 23 Q60 23 60 28 L60 56 Q60 59 56 59 L17 59 Q14 59 14 56 Z" fill="#a0d8ff" opacity="0.15"/>
+                                <!-- Blue trim line for elegance -->
+                                <path d="M13 26 L59 26" stroke="#6bb3ff" stroke-width="0.8" opacity="0.5"/>
+                                <!-- Small blue accent on body -->
+                                <path d="M16 32 L56 32" stroke="#6bb3ff" stroke-width="0.5" opacity="0.3"/>
+                            </svg>
+                        `
+                    };
+                }
+                // Default kawaii for Cosmic / Anime
+                return {
+                    html: `
+                        <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="kawaii-folder">
+                            <!-- Folder body -->
+                            <path d="M11 20 Q11 14 17 14 L27 14 Q31 14 33 18 L57 18 Q63 18 63 24 L63 53 Q63 59 57 59 L15 59 Q11 59 11 55 Z" fill="#FFE59E"/>
+                            <!-- Tab -->
+                            <path d="M11 20 Q11 14 17 14 L27 14 Q31 14 33 18 L36 21 Q38 24 43 24 L57 24 Q63 24 63 30" fill="#FFCC66"/>
+                            <!-- Highlight -->
+                            <path d="M14 22 Q14 18 19 18 L52 18 Q55 18 56 22 L56 55 Q56 57 53 57 L18 57 Q14 57 14 54 Z" fill="#FFF3C4" opacity="0.7"/>
+                            <!-- Face -->
+                            <circle cx="26.5" cy="38" r="3.4" fill="#5C4A2E"/>
+                            <circle cx="42" cy="38" r="3.4" fill="#5C4A2E"/>
+                            <!-- Blush -->
+                            <ellipse cx="21" cy="45" rx="5" ry="2.6" fill="#FF9E9E" opacity="0.6"/>
+                            <ellipse cx="47.5" cy="45" rx="5" ry="2.6" fill="#FF9E9E" opacity="0.6"/>
+                            <!-- Smile -->
+                            <path d="M26 47 Q34 51.5 42 47" stroke="#5C4A2E" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                            <!-- Sparkles -->
+                            <g fill="#fff" opacity="0.95">
+                                <path d="M16 29 l2 1.6 l-2 1.6 l-2-1.6z"/>
+                                <path d="M52 31 l1.8 1.5 l-1.8 1.5 l-1.8-1.5z"/>
+                                <path d="M23 54 l1.4 1.3 l-1.4 1.3 l-1.4-1.3z"/>
+                            </g>
+                        </svg>
+                    `
+                };
+            }
+
+            const ext = (item.name.split('.').pop() || '').toLowerCase();
+            
+            if (['pdf','doc','docx','txt','html','htm'].includes(ext)) {
+                return {
+                    html: `
+                        <svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="6" y="4" width="56" height="60" rx="7" fill="#6b9cff" opacity="0.22"/>
+                            <rect x="9" y="7" width="50" height="54" rx="7" fill="#CDE3FF"/>
+                            <rect x="9" y="7" width="50" height="54" rx="7" stroke="#7aa7ff" stroke-width="3"/>
+                            <rect x="17" y="20" width="34" height="3.8" rx="1.4" fill="#5C7AC0"/>
+                            <rect x="17" y="28" width="34" height="3.8" rx="1.4" fill="#5C7AC0"/>
+                            <rect x="17" y="36" width="25" height="3.8" rx="1.4" fill="#5C7AC0"/>
+                            <rect x="20" y="11" width="28" height="6.5" rx="2.5" fill="#A3C1FF"/>
+                            <text x="34" y="16.2" font-size="6" fill="#3F5FA8" font-weight="700" text-anchor="middle" font-family="Inter, system-ui">INDEX HTML</text>
+                        </svg>
+                    `
+                };
+            }
+            
+            return {
+                html: `
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="8" y="6" width="48" height="52" rx="7" fill="#E6E0F7"/>
+                        <rect x="8" y="6" width="48" height="52" rx="7" stroke="#b7a8f0" stroke-width="3"/>
+                        <rect x="16" y="20" width="32" height="3.2" rx="1" fill="#7A6BB8"/>
+                        <rect x="16" y="28" width="32" height="3.2" rx="1" fill="#7A6BB8"/>
+                        <rect x="16" y="36" width="22" height="3.2" rx="1" fill="#7A6BB8"/>
+                    </svg>
+                `
+            };
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '0 B';
+            return bytes < 1024 ? bytes+' B' : Math.round(bytes/1024)+' KB';
+        }
+
+        function updateStorage() {
+            const used = files.filter(f=>!f.deleted).reduce((s,f)=>s+(f.size||0),0);
+            const limit = 100 * 1024 * 1024;
+            const p = Math.min((used / limit) * 100, 100);
+            const bar = document.getElementById('storage-bar');
+            if (bar) bar.style.width = p + '%';
+            
+            const txt = document.getElementById('storage-text');
+            const free = document.getElementById('storage-free');
+            if (txt) txt.textContent = formatSize(used);
+            if (free) free.textContent = Math.round((limit - used) / 1048576) + ' MB libres';
+        }
+
+        function updateTrashCount() {
+            const c = files.filter(f=>f.deleted).length;
+            const el = document.getElementById('trash-count');
+            const mob = document.getElementById('trash-count-mobile');
+            if (el) el.textContent = c;
+            if (mob) mob.textContent = c;
+        }
+
+        function filterItems() {
+            searchTerm = document.getElementById('search-input').value.trim();
+            currentView = searchTerm ? 'search' : 'drive';
+            render();
+        }
+
+        function createNewFolder() {
+            const name = prompt('Nombre de la carpeta nueva:');
+            if (!name) return;
+            files.push({id:Date.now(), name:name.trim(), isFolder:true, parentId:currentParentId, size:0, date:new Date().toISOString(), isFavorite:false, deleted:false});
+            saveData();
+            render();
+            showToast('Carpeta creada');
+        }
+
+        function toggleFavorite(id, btn) {
+            const item = files.find(f => f.id === id);
+            item.isFavorite = !item.isFavorite;
+            saveData();
+            
+            btn.classList.add('heart-pop');
+            setTimeout(() => btn.classList.remove('heart-pop'), 280);
+            
+            btn.classList.toggle('fav-heart', item.isFavorite);
+            btn.classList.toggle('unfav-heart', !item.isFavorite);
+            
+            if (currentView === 'favorites') render();
+        }
+
+        function deleteItem(id) {
+            const item = files.find(f=>f.id===id);
+            item.deleted = true;
+            item.deletedDate = new Date().toISOString();
+            saveData();
+            render();
+            showToast('Movido a la papelera');
+        }
+
+        function restoreItem(id) {
+            const item = files.find(f=>f.id===id);
+            item.deleted = false;
+            saveData();
+            render();
+            showToast('Restaurado');
+        }
+
+        function permanentDelete(id) {
+            if (!confirm('¿Eliminar para siempre?')) return;
+            files = files.filter(f => f.id !== id && f.parentId !== id);
+            saveData();
+            render();
+            showToast('Eliminado permanentemente');
+        }
+
+        function downloadFile(id) {
+            const item = files.find(f=>f.id===id);
+            if (!item?.content) return showToast('No descargable');
+            const a = document.createElement('a');
+            a.href = item.content;
+            a.download = item.name;
+            a.click();
+        }
+
+        function showPreview(item) {
+            currentPreviewFile = item;
+            const modal = document.getElementById('preview-modal');
+            document.getElementById('modal-filename').textContent = item.name;
+            const body = document.getElementById('modal-body');
+            body.innerHTML = '';
+
+            if (item.mime?.startsWith('image/')) {
+                body.innerHTML = `<img src="${item.content}" class="max-h-[55vh] rounded-2xl mx-auto">`;
+            } else if (item.mime?.startsWith('text/')) {
+                body.innerHTML = `<pre class="text-sm bg-[#1f163d] text-emerald-300 p-4 rounded-2xl overflow-auto max-h-[45vh]">${atob(item.content.split(',')[1])}</pre>`;
+            } else {
+                body.innerHTML = `<div class="text-center py-8"><i class="fas fa-file text-6xl text-white/30"></i><p class="mt-4 text-white/60">Vista previa no disponible</p></div>`;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            const m = document.getElementById('preview-modal');
+            m.classList.remove('flex');
+            m.classList.add('hidden');
+        }
+
+        function deleteCurrentFile() {
+            if (currentPreviewFile) {
+                const id = currentPreviewFile.id;
+                closePreviewModal();
+                deleteItem(id);
+            }
+        }
+
+        function downloadCurrentFile() {
+            if (currentPreviewFile) downloadFile(currentPreviewFile.id);
+        }
+
+        function showContextMenu(e, item) {
+            const menu = document.getElementById('context-menu');
+            menu.style.background = 'rgba(36,26,62,0.97)';
+            menu.style.border = '1px solid rgba(167,139,250,0.3)';
+            menu.style.color = '#e8dfff';
+            
+            let html = currentView === 'trash' 
+                ? `<div onclick="restoreItem(${item.id});hideContextMenu()" class="px-4 py-3 flex gap-x-3 hover:bg-white/10"><i class="fas fa-undo mr-2"></i> Restaurar</div>
+                   <div onclick="permanentDelete(${item.id});hideContextMenu()" class="px-4 py-3 flex gap-x-3 text-red-400 hover:bg-white/5"><i class="fas fa-times mr-2"></i> Eliminar para siempre</div>`
+                : `<div onclick="downloadFile(${item.id});hideContextMenu()" class="px-4 py-3 flex gap-x-3 hover:bg-white/10"><i class="fas fa-download mr-2"></i> Descargar</div>
+                   <div onclick="toggleFavorite(${item.id}, document.createElement('div'));hideContextMenu()" class="px-4 py-3 flex gap-x-3 hover:bg-white/10"><i class="fas fa-heart mr-2"></i> ${item.isFavorite?'Quitar favorito':'Añadir a favoritos'}</div>
+                   ${item.parentId !== null ? `<div onclick="moveToRoot(${item.id});hideContextMenu()" class="px-4 py-3 flex gap-x-3 hover:bg-white/10"><i class="fas fa-sign-out-alt mr-2"></i> Sacar a Mi Unidad</div>` : ''}
+                   <div onclick="deleteItem(${item.id});hideContextMenu()" class="px-4 py-3 flex gap-x-3 text-red-400 hover:bg-white/5"><i class="fas fa-trash mr-2"></i> Mover a papelera</div>`;
+
+            menu.innerHTML = html;
+            menu.style.left = `${e.pageX}px`;
+            menu.style.top = `${e.pageY}px`;
+            menu.classList.remove('hidden');
+            menu.classList.add('block');
+            setTimeout(() => document.addEventListener('click', hideContextMenu, {once:true}), 80);
+        }
+
+        function hideContextMenu() {
+            const m = document.getElementById('context-menu');
+            m.classList.add('hidden');
+            m.classList.remove('block');
+        }
+
+        function moveToRoot(id) {
+            const item = files.find(f => f.id === id);
+            if (!item || item.parentId === null) return;
+            const oldParent = item.parentId;
+            undoStack.push({type: 'move', id: id, oldParent: oldParent});
+            item.parentId = null;
+            saveData();
+            render();
+            showToast('Archivo movido a Mi Unidad');
+        }
+
+        function showCreateMenu() {
+            const m = document.createElement('div');
+            m.className = `fixed bottom-24 right-5 bg-white/95 border border-white/30 text-slate-900 rounded-3xl shadow-xl py-1 w-48 z-[200]`;
+            m.innerHTML = `
+                <div onclick="createNewFolder();this.remove()" class="px-5 py-3 flex gap-x-3 hover:bg-white/60 cursor-pointer"><i class="fas fa-folder-plus text-indigo-600"></i> Nueva carpeta</div>
+                <div onclick="document.getElementById('file-input').click();this.remove()" class="px-5 py-3 flex gap-x-3 hover:bg-white/60 cursor-pointer"><i class="fas fa-upload text-emerald-600"></i> Subir archivos</div>
+            `;
+            document.body.appendChild(m);
+            setTimeout(() => document.addEventListener('click', ()=>m.remove(), {once:true}), 60);
+        }
+
+        function showUserMenu(el) {
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            const m = document.createElement('div');
+            m.className = `absolute right-4 mt-2 bg-white/95 border border-white/30 text-slate-900 rounded-2xl shadow-xl py-1 w-48 z-[200] text-sm`;
+            m.style.top = el.getBoundingClientRect().bottom + 6 + 'px';
+            m.innerHTML = `
+                <div class="px-4 py-2 border-b border-slate-200">
+                    <div class="font-semibold">${currentUser.name}</div>
+                    <div class="text-xs text-slate-500">${currentUser.email || ''}</div>
+                </div>
+                <div onclick="showConfigModal(); this.parentElement.remove()" class="px-4 py-2.5 hover:bg-white/60 cursor-pointer flex items-center gap-x-2">
+                    <i class="fas fa-cog w-4"></i> <span>Configuración</span>
+                </div>
+                <div onclick="logout(); this.parentElement.remove()" class="px-4 py-2.5 hover:bg-red-50 text-red-600 cursor-pointer flex items-center gap-x-2 font-medium">
+                    <i class="fas fa-sign-out-alt w-4"></i> <span>Cerrar sesión</span>
+                </div>
+                <div onclick="resetData();this.parentElement.remove()" class="px-4 py-2.5 text-red-600/80 hover:bg-red-50 cursor-pointer text-xs border-t border-slate-100 mt-1 pt-2">Reiniciar datos</div>
+            `;
+            document.body.appendChild(m);
+            setTimeout(() => document.addEventListener('click', ()=>m.remove(), {once:true}), 60);
+        }
+
+        /* ==================== AUTH / LOGIN SYSTEM ==================== */
+        function loadUser() {
+            try {
+                const saved = localStorage.getItem('nexuscore_user');
+                if (saved) {
+                    currentUser = JSON.parse(saved);
+                }
+            } catch (e) {}
+        }
+
+        function saveUser() {
+            if (currentUser) {
+                localStorage.setItem('nexuscore_user', JSON.stringify(currentUser));
+            } else {
+                localStorage.removeItem('nexuscore_user');
+            }
+        }
+
+        function renderUserArea() {
+            const area = document.getElementById('user-area');
+            if (!area) return;
+
+            if (currentUser) {
+                // Logged in: avatar + name + Cerrar sesión
+                let avatarHTML = '';
+                if (currentTheme === 'professional') {
+                    avatarHTML = `
+                        <div onclick="showUserMenu(this)" 
+                             class="w-8 h-8 rounded-full cursor-pointer overflow-hidden ring-1 ring-[#3a7bc8]/60 shadow-inner"
+                             title="${currentUser.name}"
+                             style="background-image: url('logo-profesional.jpg'); background-size: cover; background-position: center; border: 1.5px solid #3a7bc8;">
+                        </div>
+                    `;
+                    // Show install hint only in professional
+                    const hint = document.getElementById('install-hint');
+                    if (hint) hint.style.display = 'flex';
+                } else if (currentTheme === 'cosmic') {
+                    avatarHTML = `
+                        <div onclick="showUserMenu(this)" 
+                             class="w-8 h-8 rounded-full cursor-pointer overflow-hidden ring-1 ring-[#a78bfa]/50 shadow-inner"
+                             title="${currentUser.name}"
+                             style="background-image: url('logo-cosmico.jpg'); background-size: cover; background-position: center; border: 1.5px solid #7c5cff;">
+                        </div>
+                    `;
+                    const hint = document.getElementById('install-hint');
+                    if (hint) hint.style.display = 'none';
+                } else if (currentTheme === 'anime') {
+                    avatarHTML = `
+                        <div onclick="showUserMenu(this)" 
+                             class="w-8 h-8 rounded-full cursor-pointer overflow-hidden ring-1 ring-[#ff2a6d]/60 shadow-inner"
+                             title="${currentUser.name}"
+                             style="background-image: url('logo-anime.jpg'); background-size: cover; background-position: center; border: 1.5px solid #ff2a6d;">
+                        </div>
+                    `;
+                    const hint = document.getElementById('install-hint');
+                    if (hint) hint.style.display = 'none';
+                } else {
+                    avatarHTML = `
+                        <div onclick="showUserMenu(this)" 
+                             class="w-8 h-8 bg-gradient-to-br from-purple-500 to-violet-500 rounded-full flex items-center justify-center text-white text-xs font-extrabold cursor-pointer shadow-inner ring-2 ring-white/35 select-none user-avatar"
+                             title="${currentUser.name}">
+                            ${currentUser.initials || 'ST'}
+                        </div>
+                    `;
+                    const hint = document.getElementById('install-hint');
+                    if (hint) hint.style.display = 'none';
+                }
+
+                area.innerHTML = `
+                    <div class="hidden md:flex items-center gap-x-1.5 text-sm pr-1">
+                        <span class="user-name font-medium">${currentUser.name.split(' ')[0]}</span>
+                    </div>
+                    ${avatarHTML}
+                    <button onclick="event.stopImmediatePropagation(); logout()" 
+                            class="ml-1 text-xs font-medium px-3 py-1 rounded-[999px] border border-white/25 hover:bg-white/10 logout-btn transition-colors flex items-center gap-x-1">
+                        <i class="fas fa-sign-out-alt text-[10px]"></i>
+                        <span class="hidden md:inline">Cerrar sesión</span>
+                    </button>
+                `;
+            } else {
+                // Logged out
+                area.innerHTML = `
+                    <button onclick="showLoginModal()" 
+                            class="pill-btn-secondary flex items-center gap-x-2 text-sm px-4 py-[6px]">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Iniciar sesión</span>
+                    </button>
+                `;
+            }
+        }
+
+        function showLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                // Focus first input
+                setTimeout(() => {
+                    const email = document.getElementById('login-email');
+                    if (email) email.focus();
+                    if (email) email.select();
+                }, 60);
+            }
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function performLogin() {
+            const emailEl = document.getElementById('login-email');
+            const passEl = document.getElementById('login-password');
+            if (!emailEl || !passEl) return;
+
+            const email = emailEl.value.trim();
+            const pass = passEl.value.trim();
+
+            if (!email || !pass) {
+                showToast('Por favor completa correo y contraseña');
+                return;
+            }
+
+            // Fake authentication (demo)
+            const nameFromEmail = email.split('@')[0];
+            const displayName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+            const initials = displayName.split(/[\s._-]/).map(p => p[0]).join('').toUpperCase().slice(0,2) || 'ST';
+
+            currentUser = {
+                name: displayName,
+                email: email,
+                initials: initials,
+                loginTime: new Date().toISOString()
+            };
+
+            saveUser();
+            closeLoginModal();
+            renderUserArea();
+            showToast(`¡Bienvenido, ${displayName}!`);
+            
+            // Optional: refresh main view in case we want to gate things in future
+            if (typeof render === 'function') render();
+        }
+
+        function quickDemoLogin() {
+            currentUser = {
+                name: "Steven Torres",
+                email: "steven@nexuscore.com",
+                initials: "ST",
+                loginTime: new Date().toISOString()
+            };
+            saveUser();
+            closeLoginModal();
+            renderUserArea();
+            showToast('Sesión iniciada con cuenta demo (Steven)');
+            if (typeof render === 'function') render();
+        }
+
+        function logout() {
+            if (!currentUser) return;
+            currentUser = null;
+            saveUser();
+            renderUserArea();
+            showToast('Sesión cerrada. ¡Hasta pronto!');
+        }
+
+        /* ==================== CONFIG & THEMES ==================== */
+        const THEMES = {
+            professional: {
+                id: 'professional',
+                name: 'Profesional',
+                desc: 'Negro + gris limpio y serio',
+                preview: 'linear-gradient(145deg, #171a21, #0f1115)'
+            },
+            cosmic: {
+                id: 'cosmic',
+                name: 'Cósmico',
+                desc: 'El estilo actual (kawaii púrpura)',
+                preview: 'linear-gradient(145deg, #32265a, #1f163d)'
+            },
+            anime: {
+                id: 'anime',
+                name: 'Anime Épico',
+                desc: 'Neón vibrante • Energía intensa',
+                preview: 'linear-gradient(145deg, #1c1338, #0a0614)'
+            }
+        };
+
+        function loadTheme() {
+            try {
+                const saved = localStorage.getItem('nexuscore_theme');
+                if (saved && THEMES[saved]) {
+                    currentTheme = saved;
+                }
+            } catch (e) {}
+            applyTheme(currentTheme, false);
+        }
+
+        function saveTheme() {
+            localStorage.setItem('nexuscore_theme', currentTheme);
+        }
+
+        function applyTheme(themeId, save = true) {
+            const body = document.body;
+            // Remove all theme classes
+            body.classList.remove('theme-professional', 'theme-cosmic', 'theme-anime');
+
+            const valid = THEMES[themeId] ? themeId : 'cosmic';
+            currentTheme = valid;
+            body.classList.add(`theme-${valid}`);
+
+            // Special handling for cosmic (original look)
+            if (valid === 'cosmic') {
+                // Restore original background feel
+                body.style.background = '';
+            } else {
+                body.style.background = '';
+            }
+
+            // Rebuild decorations according to the theme
+            rebuildThemeDecorations(valid);
+
+            // Update the user area (avatar colors may be affected by theme)
+            if (typeof renderUserArea === 'function') renderUserArea();
+
+            // Re-render items so file cards pick up theme-specific styles immediately
+            if (typeof render === 'function') render();
+
+            if (save) saveTheme();
+
+            // Update any visible theme cards if modal is open
+            updateThemeCardSelection();
+        }
+
+        function rebuildThemeDecorations(theme) {
+            const container = document.getElementById('cosmic-bg');
+            if (!container) return;
+
+            container.innerHTML = '';
+            container.className = 'cosmic-bg';
+
+            if (theme === 'professional') {
+                // Very subtle or no heavy decor for professional
+                container.style.opacity = '0.6';
+                // Add a few very faint stars only
+                for (let i = 0; i < 12; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'star';
+                    s.style.left = Math.random() * 100 + 'vw';
+                    s.style.top = Math.random() * 100 + 'vh';
+                    s.style.opacity = (0.08 + Math.random() * 0.12).toFixed(2);
+                    s.style.width = '1.5px';
+                    s.style.height = '1.5px';
+                    container.appendChild(s);
+                }
+            } else if (theme === 'anime') {
+                container.style.opacity = '1';
+                // Anime style: stronger particles + energy orbs
+                for (let i = 0; i < 18; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'star';
+                    s.style.left = Math.random() * 100 + 'vw';
+                    s.style.top = Math.random() * 100 + 'vh';
+                    s.style.animationDuration = (0.8 + Math.random() * 1.6) + 's';
+                    s.style.background = Math.random() > 0.5 ? '#ff2a6d' : '#05d9e8';
+                    s.style.boxShadow = `0 0 8px ${Math.random() > 0.5 ? '#ff2a6d' : '#05d9e8'}`;
+                    s.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+                    container.appendChild(s);
+                }
+                // Extra dramatic orbs
+                const orbPos = [[15,20],[78,30],[25,72],[82,68]];
+                orbPos.forEach(([l,t]) => {
+                    const o = document.createElement('div');
+                    o.className = 'glow-orb';
+                    o.style.left = l + '%';
+                    o.style.top = t + '%';
+                    o.style.width = (55 + Math.random()*40) + 'px';
+                    o.style.height = o.style.width;
+                    o.style.background = 'radial-gradient(circle, rgba(255,42,109,0.55) 0%, transparent 70%)';
+                    o.style.animationDuration = '5s';
+                    container.appendChild(o);
+                });
+            } else {
+                // Cosmic (original)
+                container.style.opacity = '1';
+                initCosmicDecorations(); // reuse the original beautiful petals + stars + orbs
+            }
+        }
+
+        function updateThemeCardSelection() {
+            document.querySelectorAll('#theme-options .theme-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.theme === currentTheme);
+            });
+        }
+
+        function renderThemeOptions() {
+            const container = document.getElementById('theme-options');
+            if (!container) return;
+            container.innerHTML = '';
+
+            Object.values(THEMES).forEach(theme => {
+                const card = document.createElement('div');
+                card.className = `theme-card ${theme.id === currentTheme ? 'selected' : ''}`;
+                card.dataset.theme = theme.id;
+                card.innerHTML = `
+                    <div class="preview" style="background: ${theme.preview}"></div>
+                    <div class="name">${theme.name}</div>
+                    <div class="desc">${theme.desc}</div>
+                `;
+                card.onclick = () => {
+                    // Live preview
+                    applyTheme(theme.id, false);
+                    updateThemeCardSelection();
+                };
+                container.appendChild(card);
+            });
+        }
+
+        function showConfigModal() {
+            const modal = document.getElementById('config-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Render the theme selector cards
+            setTimeout(() => {
+                renderThemeOptions();
+                updateThemeCardSelection();
+            }, 30);
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('config-modal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+            // Re-apply the last committed theme in case user was only previewing
+            if (typeof applyTheme === 'function') {
+                applyTheme(currentTheme, false);
+            }
+        }
+
+        function applyCurrentThemeSelection() {
+            // The live preview already changed currentTheme via applyTheme(..., false)
+            saveTheme();
+            showToast('Tema aplicado y guardado');
+            // Make sure decorations and UI are final
+            applyTheme(currentTheme, true);
+        }
+
+        function resetToDefaultTheme() {
+            applyTheme('cosmic', true);
+            renderThemeOptions();
+            showToast('Tema restablecido al estilo Cósmico');
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `px-5 py-3 bg-slate-900 text-white rounded-2xl text-sm shadow-xl mb-2`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => {
+                t.style.transition = 'all .2s';
+                t.style.opacity = '0';
+                setTimeout(()=>t.remove(),180);
+            }, 2100);
+        }
+
+        function toggleDrawer() {
+            document.getElementById('drawer').classList.toggle('hidden');
+        }
+
+        function resetData() {
+            if (confirm('¿Reiniciar NexusCore?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function init() {
+            loadData();
+            loadUser();
+            loadTheme();           // Visual style (Cosmic / Profesional / Anime Épico)
+            initNightMode();       // Lock to beautiful dark epic night mode permanently
+
+            // Render login / user area in header (ST logo area)
+            renderUserArea();
+
+            // Connection status indicator for app (shows when connected to WiFi / mobile / ethernet)
+            const connStatus = document.createElement('div');
+            connStatus.id = 'conn-status';
+            connStatus.style.cssText = 'font-size:9px; padding:2px 6px; border-radius:4px; background:rgba(255,255,255,0.08); margin-left:6px; white-space:nowrap; cursor:pointer;';
+            connStatus.onclick = updateConnectionStatus;
+            const userAreaParent = document.getElementById('user-area');
+            if (userAreaParent && userAreaParent.parentNode) {
+                userAreaParent.parentNode.insertBefore(connStatus, userAreaParent.nextSibling);
+            }
+
+            // Dynamic PWA manifest for installable app on mobile and Windows 11
+            const pwaManifest = {
+                name: "NexusCore - Nube Profesional",
+                short_name: "NexusCore",
+                description: "Almacenamiento en la nube con modo profesional elegante. Se conecta automáticamente a WiFi, datos móviles o Ethernet.",
+                start_url: "./nexuscore.html",
+                display: "standalone",
+                background_color: "#0a1f3d",
+                theme_color: "#3a7bc8",
+                icons: [{
+                    src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzYTdiYzgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2YmIzZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjE4IiBmaWxsPSIjNmJiM2ZmIi8+PC9zdmc+",
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(pwaManifest)], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = manifestURL;
+            document.head.appendChild(manifestLink);
+
+            // Register minimal Service Worker to help PWA installability (caches for offline)
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', event => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            fetch(event.request).catch(() => new Response('Offline - using local data', {status: 200}))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swURL = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swURL).catch(() => {});
+            }
+
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+            input.id = 'file-input';
+            input.className = 'hidden';
+            input.onchange = e => {
+                Array.from(e.target.files).forEach(file => {
+                    const isHeavy = file.size > 10 * 1024 * 1024;
+                    const progressBar = document.createElement('div');
+                    progressBar.style.cssText = 'position:fixed;bottom:20px;right:20px;background:rgba(0,0,0,0.85);color:#e0f0ff;padding:8px 12px;border-radius:8px;font-size:12px;z-index:9999;box-shadow:0 2px 10px rgba(0,0,0,0.5);border:1px solid #3a7bc8;';
+                    progressBar.innerHTML = `Subiendo ${file.name} <span class="prog">0%</span>${isHeavy ? ' (archivo pesado)' : ''}`;
+                    document.body.appendChild(progressBar);
+                    const progSpan = progressBar.querySelector('.prog');
+                    let progress = 0;
+                    const interval = setInterval(() => {
+                        progress += isHeavy ? 5 : 15;
+                        progSpan.textContent = progress + '%';
+                        if (progress >= 100) {
+                            clearInterval(interval);
+                            setTimeout(() => {
+                                progressBar.remove();
+                                const r = new FileReader();
+                                r.onload = ev => {
+                                    files.push({
+                                        id: Date.now(), name: file.name, isFolder: false, parentId: currentParentId,
+                                        size: file.size, date: new Date().toISOString(), content: ev.target.result,
+                                        mime: file.type, isFavorite: false, deleted: false
+                                    });
+                                    saveData();
+                                    render();
+                                    showToast(`${file.name} subido`);
+                                };
+                                r.readAsDataURL(file);
+                            }, 150);
+                        }
+                    }, isHeavy ? 120 : 40);
+                });
+            };
+            document.body.appendChild(input);
+
+            // Drag & Drop
+            const dropZone = document.createElement('div');
+            dropZone.className = `fixed inset-0 hidden items-center justify-center bg-black/60 z-[300]`;
+            dropZone.innerHTML = `
+                <div class="bg-slate-900 border-2 border-dashed border-indigo-400 rounded-3xl p-12 text-center max-w-md">
+                    <i class="fas fa-cloud-upload-alt text-6xl text-indigo-400 mb-4"></i>
+                    <div class="text-2xl font-semibold mb-2 text-white">Suelta los archivos aquí</div>
+                    <div class="text-slate-400">Se subirán a la carpeta actual</div>
+                </div>
+            `;
+            document.body.appendChild(dropZone);
+
+            let dragCounter = 0;
+
+            // Global upload drop zone — but ignore internal item drags (moving files between folders)
+            document.addEventListener('dragenter', (e) => {
+                if (document.body.classList.contains('dragging')) {
+                    return; // This is an internal card drag (move to folder), not a file upload
+                }
+                e.preventDefault();
+                dragCounter++;
+                if (currentView !== 'trash') dropZone.classList.remove('hidden');
+                dropZone.classList.add('flex');
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                if (document.body.classList.contains('dragging')) {
+                    return;
+                }
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter === 0) {
+                    dropZone.classList.remove('flex');
+                    dropZone.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('dragover', (e) => {
+                if (document.body.classList.contains('dragging')) {
+                    return;
+                }
+                e.preventDefault();
+            });
+
+            document.addEventListener('drop', (e) => {
+                if (document.body.classList.contains('dragging')) {
+                    // Internal move — the folder cards or sidebar items should handle it.
+                    // Clean up the overlay just in case.
+                    e.preventDefault();
+                    dropZone.classList.remove('flex');
+                    dropZone.classList.add('hidden');
+                    dragCounter = 0;
+                    return;
+                }
+
+                e.preventDefault();
+                dropZone.classList.remove('flex');
+                dropZone.classList.add('hidden');
+                dragCounter = 0;
+
+                if (currentView === 'trash') return;
+
+                const droppedFiles = e.dataTransfer.files;
+                Array.from(droppedFiles).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        files.push({
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            isFolder: false,
+                            parentId: currentParentId,
+                            size: file.size,
+                            date: new Date().toISOString(),
+                            content: ev.target.result,
+                            mime: file.type,
+                            isFavorite: false,
+                            deleted: false
+                        });
+                        saveData();
+                        render();
+                    };
+                    reader.readAsDataURL(file);
+                });
+                showToast(`${droppedFiles.length} archivo(s) subido(s)`);
+            });
+
+            render();
+            highlightBottomNav('nav-home');
+            highlightSidebar('btn-home');
+
+            // Ensure user area is correct after everything is ready
+            renderUserArea();
+
+            // Make "Mi Unidad" button a drop target for root
+            const homeBtn = document.getElementById('btn-home');
+            if (homeBtn) {
+                homeBtn.ondragover = e => { e.preventDefault(); homeBtn.classList.add('drop-target'); };
+                homeBtn.ondragleave = () => homeBtn.classList.remove('drop-target');
+                homeBtn.ondrop = e => {
+                    e.preventDefault();
+                    homeBtn.classList.remove('drop-target');
+                    handleDropOnFolder(null, e);  // null = root
+                };
+            }
+
+            const sort = document.getElementById('sort-select');
+            if (sort) sort.value = 'name-asc';
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', e => {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    document.getElementById('search-input').focus();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    if (selectedItems.size > 0) {
+                        clearSelection();
+                    } else if (currentParentId) {
+                        goBack();
+                    }
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    const items = getItems();
+                    items.forEach(item => selectedItems.add(item.id));
+                    render();
+                }
+                if (e.key === 'F2' && selectedItems.size === 1) {
+                    e.preventDefault();
+                    const id = Array.from(selectedItems)[0];
+                    renameItem(id);
+                }
+                if (e.key === 'Delete' && selectedItems.size > 0) {
+                    e.preventDefault();
+                    const idsToDelete = Array.from(selectedItems);
+
+                    if (currentView === 'trash') {
+                        files = files.filter(f => !idsToDelete.includes(f.id));
+                        showToast(`${idsToDelete.length} elemento(s) eliminado(s) permanentemente`);
+                    } else {
+                        idsToDelete.forEach(id => {
+                            const item = files.find(f => f.id === id);
+                            if (item) item.deleted = true;
+                        });
+                        showToast(`${idsToDelete.length} elemento(s) movido(s) a la papelera`);
+                    }
+                    selectedItems.clear();
+                    saveData();
+                    render();
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                    e.preventDefault();
+                    if (undoStack.length > 0) {
+                        const last = undoStack.pop();
+                        if (last.type === 'move') {
+                            const item = files.find(f => f.id === last.id);
+                            if (item) item.parentId = last.oldParent;
+                            render();
+                            showToast('Movimiento deshecho (Ctrl+Z)');
+                            return;
+                        }
+                    }
+                    if (currentView === 'trash' && selectedItems.size > 0) {
+                        const idsToRestore = Array.from(selectedItems);
+                        idsToRestore.forEach(id => {
+                            const item = files.find(f => f.id === id);
+                            if (item) item.deleted = false;
+                        });
+                        selectedItems.clear();
+                        saveData();
+                        render();
+                        showToast(`${idsToRestore.length} elemento(s) restaurado(s)`);
+                    } else if (selectedItems.size === 0) {
+                        const recentlyDeleted = files.filter(f => f.deleted).sort((a,b) => new Date(b.deletedDate || 0) - new Date(a.deletedDate || 0)).slice(0, 10);
+                        if (recentlyDeleted.length > 0) {
+                            recentlyDeleted.forEach(item => item.deleted = false);
+                            saveData();
+                            render();
+                            showToast(`${recentlyDeleted.length} elemento(s) restaurado(s) con Ctrl+Z`);
+                        }
+                    }
+                }
+            });
+
+            // Selection toolbar
+            const origRender = render;
+            window.render = function() {
+                origRender();
+                const existingToolbar = document.getElementById('selection-toolbar');
+                if (existingToolbar) existingToolbar.remove();
+
+                if (selectedItems.size > 0) {
+                    const toolbar = document.createElement('div');
+                    toolbar.id = 'selection-toolbar';
+                    toolbar.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-xl border border-slate-700 rounded-3xl px-6 py-3 flex items-center gap-x-4 shadow-2xl z-[200] text-sm`;
+
+                    const inTrash = currentView === 'trash';
+                    toolbar.innerHTML = `
+                        <div class="flex items-center gap-x-2 text-slate-400">
+                            <span class="font-semibold text-white">${selectedItems.size}</span> 
+                            <span>seleccionado${selectedItems.size > 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="w-px h-5 bg-slate-700"></div>
+                        ${inTrash ? `
+                            <button onclick="restoreSelected()" class="px-4 py-2 hover:bg-slate-800 rounded-2xl flex items-center gap-x-2 transition-colors">
+                                <i class="fas fa-undo"></i> <span>Restaurar</span>
+                            </button>
+                            <button onclick="deleteSelected()" class="px-4 py-2 hover:bg-red-900/30 text-red-400 rounded-2xl flex items-center gap-x-2 transition-colors">
+                                <i class="fas fa-times"></i> <span>Eliminar para siempre</span>
+                            </button>
+                        ` : `
+                            <button onclick="downloadSelected()" class="px-4 py-2 hover:bg-slate-800 rounded-2xl flex items-center gap-x-2 transition-colors">
+                                <i class="fas fa-download"></i> <span>Descargar</span>
+                            </button>
+                            <button onclick="deleteSelected()" class="px-4 py-2 hover:bg-red-900/30 text-red-400 rounded-2xl flex items-center gap-x-2 transition-colors">
+                                <i class="fas fa-trash"></i> <span>Eliminar</span>
+                            </button>
+                        `}
+                        <button onclick="clearSelection()" class="px-4 py-2 hover:bg-slate-800 rounded-2xl flex items-center gap-x-2 transition-colors">
+                            <i class="fas fa-times"></i> <span>Deseleccionar</span>
+                        </button>
+                    `;
+                    document.body.appendChild(toolbar);
+                }
+            };
+
+            // PWA & Connection for app-like behavior (mobile + Win11)
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+            });
+            window.installPWA = function() {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            showToast('¡App instalada como PWA!');
+                        }
+                        deferredPrompt = null;
+                    });
+                } else {
+                    // Clear instructions because direct file:// does not trigger the native prompt (needs http/https)
+                    const instructions = 'Para instalar como app real (PWA):\n\n' +
+                        '• Abre este archivo con un servidor local (ej: en VSCode Live Server, o en terminal: python -m http.server)\n' +
+                        '• O súbelo a un hosting con https (Netlify, Vercel, GitHub Pages, etc.)\n\n' +
+                        'Luego en Chrome/Edge:\n' +
+                        '1. Clic en ⋮ (tres puntos) > "Instalar NexusCore" o "Crear acceso directo"\n' +
+                        '2. Activa "Abrir como ventana" > Instalar.\n\n' +
+                        'En móvil: ⋮ > Agregar a pantalla de inicio.\n\n' +
+                        'Una vez instalada se abre como app nativa (sin barra de navegador) y funciona offline.';
+                    alert(instructions);
+                    showToast('Instalación: abre con servidor local o hosting https');
+                }
+            };
+
+            function updateConnectionStatus() {
+                const isOnline = navigator.onLine;
+                let type = 'Red';
+                let icon = '🌐';
+                if (navigator.connection) {
+                    const conn = navigator.connection;
+                    const eff = conn.effectiveType || '';
+                    const ctype = conn.type || '';
+                    if (ctype === 'ethernet') {
+                        type = 'Ethernet';
+                        icon = '🔌';
+                    } else if (ctype === 'wifi' || eff.includes('wifi')) {
+                        type = 'WiFi';
+                        icon = '📶';
+                    } else if (ctype === 'cellular' || eff) {
+                        type = 'Datos Móviles';
+                        icon = '📱';
+                    } else if (isOnline) {
+                        type = 'Red Local';
+                        icon = '🔗';
+                    }
+                }
+                const msg = isOnline ? `Conectado vía ${type}` : 'Sin conexión - Modo offline';
+                if (isOnline) {
+                    showToast(msg);
+                    // fake sync to cloud
+                    setTimeout(() => {
+                        saveData();
+                        showToast('Sincronizado con la nube');
+                    }, 500);
+                } else {
+                    showToast(msg);
+                }
+                // Update the conn-status element
+                let status = document.getElementById('conn-status');
+                if (status) {
+                    status.innerHTML = isOnline ? `${icon} ${type}` : '🔴 Offline';
+                    status.style.color = isOnline ? '#4ade80' : '#f87171';
+                    status.title = msg;
+                }
+            }
+            window.addEventListener('online', updateConnectionStatus);
+            window.addEventListener('offline', updateConnectionStatus);
+            setTimeout(updateConnectionStatus, 800);
+
+            console.log('%c[NexusCore] Ultra-tuned kawaii version ready', 'color:#a78bfa');
+        }
+
+        function deleteSelected() {
+            if (selectedItems.size === 0) return;
+            const ids = Array.from(selectedItems);
+            
+            if (currentView === 'trash') {
+                files = files.filter(f => !ids.includes(f.id));
+                showToast(`${ids.length} elemento(s) eliminado(s) permanentemente`);
+            } else {
+                ids.forEach(id => {
+                    const item = files.find(f => f.id === id);
+                    if (item) item.deleted = true;
+                });
+                showToast(`${ids.length} elemento(s) movido(s) a la papelera`);
+            }
+            selectedItems.clear();
+            saveData();
+            render();
+        }
+
+        function downloadSelected() {
+            if (selectedItems.size === 0) return;
+            const ids = Array.from(selectedItems);
+            ids.forEach(id => downloadFile(id));
+            selectedItems.clear();
+            render();
+        }
+
+        function restoreSelected() {
+            if (selectedItems.size === 0) return;
+            const ids = Array.from(selectedItems);
+            ids.forEach(id => {
+                const item = files.find(f => f.id === id);
+                if (item) item.deleted = false;
+            });
+            selectedItems.clear();
+            saveData();
+            render();
+            showToast(`${ids.length} elemento(s) restaurado(s)`);
+        }
+
+        function emptyTrash() {
+            if (!confirm('¿Vaciar toda la papelera? Esta acción no se puede deshacer.')) return;
+            const count = files.filter(f => f.deleted).length;
+            files = files.filter(f => !f.deleted);
+            saveData();
+            render();
+            showToast(`${count} elemento(s) eliminados permanentemente`);
+        }
+
+        function renameItem(id) {
+            const item = files.find(f => f.id === id);
+            if (!item) return;
+            const newName = prompt('Nuevo nombre:', item.name);
+            if (!newName || newName.trim() === '' || newName === item.name) return;
+            item.name = newName.trim();
+            saveData();
+            render();
+            showToast('Nombre cambiado');
+        }
+
+        function initCosmicDecorations() {
+            const container = document.getElementById('cosmic-bg');
+            if (!container) return;
+
+            for (let i = 0; i < 26; i++) {
+                const p = document.createElement('div');
+                p.className = 'petal';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = Math.random() * -120 + 'px';
+                const dur = 11 + Math.random() * 22;
+                p.style.animationDuration = dur + 's';
+                p.style.opacity = (0.38 + Math.random() * 0.42).toFixed(2);
+                const sc = 0.55 + Math.random() * 0.85;
+                p.style.transform = `scale(${sc})`;
+                p.style.animationDelay = '-' + Math.random() * 24 + 's';
+                container.appendChild(p);
+            }
+
+            for (let i = 0; i < 36; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.top = Math.random() * 100 + 'vh';
+                s.style.animationDuration = (1.2 + Math.random() * 3.1) + 's';
+                s.style.opacity = (0.25 + Math.random() * 0.7).toFixed(2);
+                container.appendChild(s);
+            }
+
+            const orbPositions = [
+                {left: '12%', top: '18%'}, {left: '82%', top: '25%'}, 
+                {left: '65%', top: '78%'}, {left: '22%', top: '68%'}
+            ];
+            orbPositions.forEach(pos => {
+                const orb = document.createElement('div');
+                orb.className = 'glow-orb';
+                orb.style.left = pos.left;
+                orb.style.top = pos.top;
+                orb.style.width = (68 + Math.random() * 55) + 'px';
+                orb.style.height = orb.style.width;
+                orb.style.animationDelay = '-' + Math.random() * 6 + 's';
+                container.appendChild(orb);
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
